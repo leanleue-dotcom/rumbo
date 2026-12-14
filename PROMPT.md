@@ -20,6 +20,14 @@ Una agenda electrónica propia para cumplir un plan personal de 6 meses (1 dic 2
 - Mobile-first: navegación con pestañas abajo, botón de micrófono flotante, hojas que suben desde abajo, safe-area, modo oscuro automático.
 - Montos en pesos con formato `es-AR` ($ 12.500). Fechas en formato local.
 
+## Agenda, avisos y datos externos (v2)
+- Pestaña **Agenda**: calendario mensual con puntos por evento y por hábito cumplido, lista del día y próximas 2 semanas.
+- `eventos[]`: `{id, titulo, fecha, hora, aviso (min antes, -1 = sin aviso), repetir: 'no'|'diario'|'semanal'|'mensual', nota}`.
+- Avisos: se revisan cada 20 s y al volver a la app. Suenan con un sonido tranquilo generado con Web Audio (campanita, cuenco tibetano, gotas, arpa), muestran una notificación vía `registration.showNotification` y una hoja en pantalla. Se recuperan los avisos perdidos de las últimas 3 horas. También hay un recordatorio diario de hábitos pendientes.
+- Cada evento tiene un link "Agregar al calendario del celu" (plantilla de Google Calendar con RRULE) para avisos aunque la app esté cerrada.
+- Voz: “Recordame mañana a las 9 llamar al banco”, “Turno con el dentista el jueves a las 17”, “Agendame todos los lunes a las 8 gimnasio”, “Pagar la luz el 20”.
+- Clima: Open-Meteo (sin clave), actual + 3 días, ciudad configurable o GPS. Dólar: dolarapi.com (oficial, blue, tarjeta). Caché en `localStorage` (`rumbo.ext`).
+
 ## Modelo de datos
 - `metas[]`: `{id, titulo, area, tipo: 'habito'|'numero'|'hito', vecesSemana, objetivo, unidad, inicio, fin, registros:[{id, fecha, valor?, nota?}], hecho, archivada}`
 - `ahorros[]`: `{id, nombre, objetivo, inicio, fin}`
