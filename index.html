@@ -16,8 +16,10 @@
 :root{--bg:#f2f3f8;--card:#ffffff;--tx:#14161f;--tx2:#6b7083;--line:#e7e8f0;--acc:#5b5ef4;--acc2:#8b5cf6;--accSoft:#ecebfe;--track:#eceef4;
 --ok:#0f8a3c;--warn:#a86400;--bad:#d03b3c;--s1:#5b5ef4;--s2:#f47230;--s3:#00b894;
 --shadow:0 1px 2px rgba(20,22,40,.04),0 8px 24px rgba(20,22,40,.06);--glass:rgba(255,255,255,.78);--r:22px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#151821;--tx:#eef0f6;--tx2:#9095a6;--line:#232734;--acc:#8183ff;--acc2:#a78bfa;--accSoft:#23244a;--track:#22263a;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0d12;--card:#151821;--tx:#eef0f6;--tx2:#9095a6;--line:#232734;--acc:#8183ff;--acc2:#a78bfa;--accSoft:#23244a;--track:#22263a;
 --ok:#2bc46a;--warn:#e0a020;--bad:#f06a6b;--s1:#8183ff;--s2:#f2803f;--s3:#1fc9a3;--shadow:0 1px 0 rgba(255,255,255,.03) inset;--glass:rgba(21,24,33,.82)}}
+:root[data-theme=dark]{--bg:#0b0d12;--card:#151821;--tx:#eef0f6;--tx2:#9095a6;--line:#232734;--acc:#8183ff;--acc2:#a78bfa;--accSoft:#23244a;--track:#22263a;
+--ok:#2bc46a;--warn:#e0a020;--bad:#f06a6b;--s1:#8183ff;--s2:#f2803f;--s3:#1fc9a3;--shadow:0 1px 0 rgba(255,255,255,.03) inset;--glass:rgba(21,24,33,.82)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -157,7 +159,7 @@ const AREA_KW={salud:/\b(correr|corri|gimnasio|gym|caminar|camine|peso|kilos?|kg
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const EJEMPLOS=['Recordame mañana a las 9 llamar al banco','Turno con el dentista el jueves a las 17','Meta: ir al gimnasio 3 veces por semana','Meta: leer 6 libros para junio','Meta de ahorro 800 mil para la moto para junio','Gasté 12 mil en nafta','Cobré 450 mil de sueldo','Ahorré 50 mil para la moto','Fui al gimnasio','Leí 1 libro','Nota: llamar al contador el lunes'];
-const CFG0=()=>({nombre:'Lean',sonido:'campanita',volumen:60,avisoHabitos:'20:00',notifs:false,avisoDef:15,ciudad:{nombre:'Montecarlo, Misiones',lat:-26.5667,lon:-54.7667}});
+const CFG0=()=>({tema:'oscuro',nombre:'Lean',sonido:'campanita',volumen:60,avisoHabitos:'20:00',notifs:false,avisoDef:15,ciudad:{nombre:'Montecarlo, Misiones',lat:-26.5667,lon:-54.7667}});
 const blank=()=>({metas:[],movs:[],ahorros:[],notas:[],eventos:[],disparados:{},config:CFG0(),plan:{inicio:'2026-12-01',fin:'2027-06-30'},v:2});
 let MEM=null;
 function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(blank(),JSON.parse(r))}catch(e){}return blank()}
@@ -315,6 +317,7 @@ function vProgreso(){
 }
 
 /* ========= Render / hojas ========= */
+function aplicarTema(){const t=S.config.tema||'oscuro',r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t==='oscuro'?'dark':'light';const dk=t==='oscuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#0b0d12':'#f2f3f8'}
 function fechaLarga(){const d=new Date();return cap(DIAS[d.getDay()])+' '+d.getDate()+' de '+MESES[d.getMonth()]}
 function render(scroll){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -558,6 +561,7 @@ document.addEventListener('click',e=>{
     case'editarEvento':formEvento(S.eventos.find(x=>x.id===id));break;
     case'borrarEvento':if(confirmar('¿Borrar este evento?')){S.eventos=S.eventos.filter(x=>x.id!==id);save();closeSheet();render();toast('Evento borrado')}break;
     case'config':formConfig();break;
+    case'tema':{const o=['oscuro','claro','auto'];S.config.tema=o[(o.indexOf(S.config.tema||'oscuro')+1)%3];save();aplicarTema();closeSheet();render();toast('Tema: '+({oscuro:'Oscuro',claro:'Claro',auto:'Automático'})[S.config.tema]);break}
     case'probarSonido':{const sel=$('#cSon'),vol=$('#cVol');if(vol)S.config.volumen=+vol.value;sonar(sel?sel.value:null);break}
     case'pedirNotif':pedirNotif();break;
     case'miUbic':miUbicacion();break;
@@ -590,7 +594,8 @@ document.addEventListener('click',e=>{
     case'borrarNota':S.notas=S.notas.filter(n=>n.id!==id);save();render();$('[data-act="verNotas"]')?.click();break;
     case'posponer':S.pospuestos=S.pospuestos||[];S.pospuestos.push({at:Date.now()+10*60e3,titulo:b.dataset.t,cuerpo:b.dataset.c,k:b.dataset.k});save();closeSheet();toast('Te aviso de nuevo en 10 minutos');break;
     case'menu':openSheet(`<h3>Opciones</h3>
-      <button class="item" data-act="config"><span class="t">Avisos, sonidos y clima</span><span class="muted small">Sonido: ${SONIDOS[S.config.sonido]} · ${esc(S.config.ciudad.nombre)}</span></button>
+      <button class="item" data-act="tema"><span class="t">Tema: ${({oscuro:'Oscuro',claro:'Claro',auto:'Automático'})[S.config.tema||'oscuro']}</span><span class="muted small">Tocá para cambiar</span></button>
+      <button class="item" data-act="config"><span class="t">Avisos, sonidos, clima y tema</span><span class="muted small">Sonido: ${SONIDOS[S.config.sonido]} · ${esc(S.config.ciudad.nombre)}</span></button>
       <button class="item" data-act="plan"><span class="t">Fechas del plan</span><span class="muted small">${fmtF(S.plan.inicio)} → ${fmtF(S.plan.fin)}</span></button>
       <button class="item" data-act="exportar"><span class="t">Exportar copia de seguridad</span><span class="muted small">Baja un .json con todo. Hacelo seguido.</span></button>
       <button class="item" data-act="importar"><span class="t">Importar copia de seguridad</span><span class="muted small">Reemplaza los datos actuales.</span></button>
@@ -739,6 +744,7 @@ function revisarAvisos(){
 function formConfig(){
   const c=S.config;
   openSheet(`<h3>Avisos, sonidos y clima</h3>
+  <label>Tema</label><select id="cTema">${[['oscuro','Oscuro'],['claro','Claro'],['auto','Automático (como el celu)']].map(([k,v])=>`<option value="${k}" ${k===(c.tema||'oscuro')?'selected':''}>${v}</option>`).join('')}</select>
   <label>Sonido de los avisos</label><select id="cSon">${Object.entries(SONIDOS).map(([k,v])=>`<option value="${k}" ${k===c.sonido?'selected':''}>${v}</option>`).join('')}</select>
   <label>Volumen</label><input id="cVol" type="range" min="10" max="100" value="${c.volumen}">
   <button class="btn ghost" style="width:100%;margin-top:10px" data-act="probarSonido">▶ Probar sonido</button>
@@ -750,7 +756,7 @@ function formConfig(){
   <div class="btns"><button class="ghost" data-act="close">Cerrar</button><button class="pri" data-act="guardarConfig">Guardar</button></div>`);
 }
 async function guardarConfig(){
-  const c=S.config;c.sonido=$('#cSon').value;c.volumen=+$('#cVol').value;c.avisoDef=+$('#cDef').value;c.avisoHabitos=$('#cHab').value;
+  const c=S.config;c.tema=$('#cTema').value;aplicarTema();c.sonido=$('#cSon').value;c.volumen=+$('#cVol').value;c.avisoDef=+$('#cDef').value;c.avisoHabitos=$('#cHab').value;
   const nom=$('#cCiu').value.trim();
   if(nom&&nom!==c.ciudad.nombre){try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name='+encodeURIComponent(nom.split(',')[0]));const j=await r.json();const g=j.results&&j.results[0];if(g){c.ciudad={nombre:g.name+(g.admin1?', '+g.admin1:''),lat:g.latitude,lon:g.longitude}}else toast('No encontré esa ciudad')}catch(e){toast('Sin conexión para buscar la ciudad')}}
   save();closeSheet();render();toast('Guardado');actualizarExternos(true);
@@ -788,7 +794,7 @@ function widgetDolar(){
   const c=(x,nm,col)=>x?`<div class="fxc"><div class="k"><i style="background:${col}"></i>Dólar ${nm}</div><div class="v">${money(x.venta)}</div><div class="s">Compra ${x.compra!=null?money(x.compra):'—'}</div></div>`:'';
   return `<div class="fx">${c(of,'oficial','var(--s1)')}${c(bl,'blue','var(--s3)')}</div><div class="fxnote"><span>${tj?'Tarjeta '+money(tj.venta):''}${of&&bl?' · brecha '+Math.round((bl.venta/of.venta-1)*100)+'%':''}</span><span>act. ${hhmm(EXT.dolarT)}</span></div>`;
 }
-render(true);
+aplicarTema();render(true);
 actualizarExternos();setInterval(actualizarExternos,5*60e3);
 setTimeout(revisarAvisos,1500);setInterval(revisarAvisos,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){revisarAvisos();actualizarExternos()}});
