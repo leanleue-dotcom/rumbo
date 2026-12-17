@@ -59,4 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android --yes --cleanup-tag || true
-          gh release create android Rumbo.apk --title "Rumbo para Android (versión 4.${{ github.run_number }})" --notes "Bajá Rumbo.apk desde el celu y abrilo para instalar o actualizar. Tus datos se mantienen al actualizar."
+          git log -1 --format=%B | sed '/Co-Authored-By/d;/Claude-Session/d' | sed '/^$/d' > notas.txt
+          echo "" >> notas.txt
+          echo "Bajá Rumbo.apk desde el celu e instalalo encima. Tus datos se mantienen." >> notas.txt
+          gh release create android Rumbo.apk --title "Rumbo para Android (versión 4.${{ github.run_number }})" --notes-file notas.txt

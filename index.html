@@ -273,6 +273,7 @@ function vHoy(){
   h+=`<section class="card"><div class="row"><b>Plan de 6 meses</b><span class="muted small">Día ${d} de ${tot}</span></div>${meter(d/tot,null)}<div class="row small muted"><span>${fmtF(p.inicio)}</span><span>${fmtF(p.fin)}</span></div></section>`;
   {const pi=pesoInfo(),km=kmEntre(t,t);h+=`<button class="card row cta" style="width:100%;text-align:left;color:inherit" data-act="irFisico"><span style="font-size:24px">${S.gps?'📍':'🏃'}</span><span class="grow"><b>${S.gps?'Actividad en curso · '+kmF(S.gps.km)+' km':'Hoy: '+kmF(km)+' km'}</b><span class="small muted" style="display:block">${pi?'Peso '+fmtN(pi.act)+' kg · '+fmtS(pi.pct)+'% desde el inicio':'Cargá tu peso para ver tu avance en %'}</span></span><span class="chip">Físico ›</span></button>`}
   {const dw=new Date().getDay(),ws=dw===1?addD(lunes(t),-7):lunes(t);if((dw===0||dw===1)&&!S.revision[ws])h+=`<button class="card row cta" style="width:100%;text-align:left;color:inherit" data-act="irRevision"><span style="font-size:24px">🧭</span><span class="grow"><b>Revisión de la semana</b><span class="small muted" style="display:block">5 minutos para ver qué salió y qué cambiás. +20 XP</span></span><span class="chip">Hacer ›</span></button>`}
+  h=cardUpdate()+h;
   h+=cardAnimo()+cardAgua()+cardFoco();
   h+=`<h2>Hábitos de hoy</h2>`+(habs.length?`<section class="card list">${habs.map(m=>{const done=m.registros.some(r=>r.fecha===t),pr=progresoMeta(m);return `<button class="check ${done?'done':''}" data-act="toggleHab" data-id="${m.id}"><span class="box">${done?'✓':''}</span><span class="grow"><span class="t">${esc(m.titulo)}</span><span class="muted small">${pr.label}${pr.racha?' · racha de '+pr.racha+' sem.':''}</span></span>${chip(pr.estado)}</button>`}).join('')}</section>`:empty('Todavía no tenés hábitos. Tocá el micrófono y decí: <b>“Meta: ir al gimnasio 3 veces por semana”</b>.'));
   h+=`<h2>Metas de este mes <button data-act="irMetas">Ver todas</button></h2>`+(otras.length?`<section class="card list">${otras.map(metaRow).join('')}</section>`:empty('Decí: <b>“Meta: leer 6 libros para junio”</b> o <b>“Meta: terminar el curso para marzo”</b>.'));
@@ -628,6 +629,7 @@ document.addEventListener('click',e=>{
     case'miPlan':cargarMiPlan();break;
     case'mapCapa':case'mapSeguir':case'mapCentrar':case'mapFull':mapaAccion(a);break;
     case'mapaYo':mapaYo();break;
+    case'buscarUpd':closeSheet();buscarUpdate(true);break;
     case'ritmoTipo':RTIPO=b.dataset.t;render();break;
     case'gpsIni':gpsIni(b.dataset.t);break;
     case'gpsPausa':gpsPausa();break;
@@ -683,6 +685,7 @@ document.addEventListener('click',e=>{
     case'menu':openSheet(`<h3>Opciones</h3>
       <button class="item" data-act="tema"><span class="t">Tema: ${({oscuro:'Oscuro',claro:'Claro',auto:'Automático'})[S.config.tema||'oscuro']}</span><span class="muted small">Tocá para cambiar</span></button>
       <button class="item" data-act="config"><span class="t">Avisos, sonidos, clima y tema</span><span class="muted small">Sonido: ${SONIDOS[S.config.sonido]} · ${esc(S.config.ciudad.nombre)}</span></button>
+      ${NATIVE?'<button class="item" data-act="buscarUpd"><span class="t">Buscar actualizaciones</span><span class="muted small">Si hay una versión nueva, te la muestro en Hoy.</span></button>':''}
       <button class="item" data-act="miPlan"><span class="t">Cargar mi plan de 6 meses</span><span class="muted small">Hábitos y metas por mes (dic → jun). No duplica lo que ya tenés.</span></button>
       <button class="item" data-act="plan"><span class="t">Fechas del plan</span><span class="muted small">${fmtF(S.plan.inicio)} → ${fmtF(S.plan.fin)}</span></button>
       <button class="item" data-act="exportar"><span class="t">Exportar copia de seguridad</span><span class="muted small">Baja un .json con todo. Hacelo seguido.</span></button>
@@ -1353,6 +1356,22 @@ if(NATIVE){
   setTimeout(programarNativo,2500);
 }
 if(S.pomo)pomoTick();
+/* ========= Buscar actualizaciones (Android) ========= */
+let UPD=null;
+async function buscarUpdate(manual){
+  if(!NATIVE){if(manual)toast('Esto es para la app de Android');return}
+  try{const info=await P('App').getInfo(),mia=info.version||'0';
+    const r=await fetch('https://api.github.com/repos/leanleue-dotcom/rumbo/releases/tags/android',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+    const m=(j.name||'').match(/(\d+)\.(\d+)/),nueva=m?m[1]+'.'+m[2]:null,num=v=>{const[a,b]=String(v).split('.').map(Number);return a*10000+(b||0)};
+    const apk=(j.assets||[]).find(a=>/\.apk$/.test(a.name));
+    UPD=nueva&&apk&&num(nueva)>num(mia)?{v:nueva,url:apk.browser_download_url,notas:(j.body||'').split('\n').filter(x=>x.trim()).slice(0,6)}:null;
+    S.config.ultUpd=Date.now();save();
+    if(manual)toast(UPD?'Hay una versión nueva: '+UPD.v:'Tenés la última versión ('+mia+')');
+    if(tab==='hoy')render();
+  }catch(e){if(manual)toast('No pude buscar actualizaciones (¿sin internet?)')}
+}
+function cardUpdate(){if(!UPD)return'';return `<section class="card cta" style="border:2px solid var(--ok)"><b>🆕 Hay una actualización de Rumbo (${esc(UPD.v)})</b>${UPD.notas.length?`<ul class="small muted" style="margin:6px 0 0;padding-left:18px">${UPD.notas.map(n=>`<li>${esc(n.replace(/^[-*]\s*/,''))}</li>`).join('')}</ul>`:''}<p class="small muted" style="margin:6px 0 0">Bajala e instalala encima: tus datos quedan.</p><a class="btn pri" style="display:grid;place-items:center;margin-top:10px;text-decoration:none" href="${esc(UPD.url)}">Bajar e instalar</a></section>`}
+if(NATIVE)setTimeout(()=>buscarUpdate(false),4000);
 aplicarTema();render(true);
 actualizarExternos();setInterval(actualizarExternos,5*60e3);
 setTimeout(revisarAvisos,1500);setInterval(revisarAvisos,20000);
