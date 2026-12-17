@@ -46,6 +46,13 @@ Una agenda electrónica propia para cumplir un plan personal de 6 meses (1 dic 2
 - Datos nuevos: `agua{fecha:n}`, `sueno[]`, `animo{fecha:{v,nota}}`, `foco[]`, `pomo`, `logros{}`, `revision{lunes:{bien,mal,cambio}}`; `fit` suma `kmSemana`, `agua`, `sueno`; `acts[].splits`.
 - Voz nueva: “Tomé 2 vasos de agua”, “Dormí 7 horas”, “Me siento bien”.
 
+## v4.1: mapa completo
+- Mapa en vivo (Leaflet + OpenStreetMap, o satélite de Esri) mientras grabás: tu posición con círculo de precisión, recorrido, salida y marca por cada km; botones seguirme, centrar, calles/satélite y pantalla completa con km, tiempo y ritmo.
+- Datos en vivo: ritmo medio, ritmo actual (último tramo de 150 m o más), desnivel positivo (altitud del GPS, filtro de 4 m), kcal.
+- “Ver dónde estoy” antes de salir. “Mapa de tus recorridos”: todas las rutas juntas (azul caminatas, naranja carreras); tocás una y se abre.
+- Detalle de actividad: mapa con salida, llegada y km numerados, barras por km, desnivel. Se guardan `kmPts` y `subida`.
+- Capa elegida en `config.capaMapa`. Sin internet se ve el recorrido sobre fondo liso.
+
 ## Modelo de datos
 - `metas[]`: `{id, titulo, area, tipo: 'habito'|'numero'|'hito', vecesSemana, objetivo, unidad, inicio, fin, registros:[{id, fecha, valor?, nota?}], hecho, archivada}`
 - `ahorros[]`: `{id, nombre, objetivo, inicio, fin}`
