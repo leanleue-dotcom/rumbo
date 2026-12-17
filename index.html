@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rumbo">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Rumbo</title>
@@ -129,6 +131,17 @@ textarea{resize:vertical}
 .ext{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:15px;background:var(--accSoft);color:var(--acc);font-weight:700;margin-top:14px}
 input[type=range]{padding:0;accent-color:var(--acc)}
 .cta{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--accSoft),transparent);border:1px solid var(--line)}
+.gps{border:2px solid var(--acc)}
+.gbig{font-size:clamp(56px,18vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:14px 0 6px;white-space:nowrap}.gbig small{font-size:20px;color:var(--tx2);margin-left:6px;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g3 .k{display:block;font-size:12px;color:var(--tx2);font-weight:600}.g3 b{font-size:17px;white-space:nowrap}
+.pbig{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}.pbig small{font-size:17px;color:var(--tx2)}
+.pct{font-size:26px;font-weight:800;white-space:nowrap}
+.fig{position:relative;height:170px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dia i u{width:5px;height:5px;border-radius:50%;background:var(--s2)}.dia.sel i u{background:#fff}
+.caras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.caras button{border:0;background:var(--track);border-radius:16px;font-size:28px;padding:8px 0;filter:grayscale(.6);opacity:.75}.caras button.on{background:var(--accSoft);filter:none;opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px var(--acc)}
+.medallas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.med{text-align:center;padding:10px 6px;border-radius:16px;background:var(--track);opacity:.55;filter:grayscale(1)}.med.ok{opacity:1;filter:none;background:var(--accSoft)}.med span{font-size:30px;display:block}.med b{display:block;font-size:12.5px;line-height:1.2;margin-top:4px}.med small{display:block;font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.25}
+.leaflet-container{background:var(--track);font:12px/1.4 system-ui}
+.vf{display:flex;align-items:center;gap:10px;margin-top:12px}.vf label{margin:0;flex:none}.vf input{padding:9px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -142,7 +155,7 @@ input[type=range]{padding:0;accent-color:var(--acc)}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
 </button>
 <nav class="tabs">
-  <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</button><button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Agenda</button><button data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button><button data-tab="plata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Plata</button><button data-tab="progreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
+  <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</button><button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Agenda</button><button data-tab="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Metas</button><button data-tab="fisico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M7 12l3-4 4 1 2 3 3 1M10 8l-1 5"/></svg>Físico</button><button data-tab="plata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Plata</button><button data-tab="progreso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
 </nav>
 <div id="sheet" class="sheet hidden"><div class="sheet-card" id="sheetBody"></div></div>
 <div id="toast"></div>
@@ -158,13 +171,13 @@ const AREA_KW={salud:/\b(correr|corri|gimnasio|gym|caminar|camine|peso|kilos?|kg
  trabajo:/\b(tranqui|negocio|clientes?|trabajo|proyecto|vender|ventas|curso|estudiar|monotributo|empleado|horas extra)\b/};
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-const EJEMPLOS=['Recordame mañana a las 9 llamar al banco','Turno con el dentista el jueves a las 17','Meta: ir al gimnasio 3 veces por semana','Meta: leer 6 libros para junio','Meta de ahorro 800 mil para la moto para junio','Gasté 12 mil en nafta','Cobré 450 mil de sueldo','Ahorré 50 mil para la moto','Fui al gimnasio','Leí 1 libro','Nota: llamar al contador el lunes'];
+const EJEMPLOS=['Recordame mañana a las 9 llamar al banco','Turno con el dentista el jueves a las 17','Meta: ir al gimnasio 3 veces por semana','Meta: leer 6 libros para junio','Meta de ahorro 800 mil para la moto para junio','Gasté 12 mil en nafta','Cobré 450 mil de sueldo','Ahorré 50 mil para la moto','Peso 92 kilos','Caminé 4 km en 45 minutos','Ayer corrí 3 km','Tomé 2 vasos de agua','Dormí 7 horas','Me siento bien','Fui al gimnasio','Leí 1 libro','Nota: llamar al contador el lunes'];
 const CFG0=()=>({tema:'oscuro',nombre:'Lean',sonido:'campanita',volumen:60,avisoHabitos:'20:00',notifs:false,avisoDef:15,ciudad:{nombre:'Montecarlo, Misiones',lat:-26.5667,lon:-54.7667}});
-const blank=()=>({metas:[],movs:[],ahorros:[],notas:[],eventos:[],disparados:{},config:CFG0(),plan:{inicio:'2026-12-01',fin:'2027-06-30'},v:2});
+const blank=()=>({metas:[],movs:[],ahorros:[],notas:[],eventos:[],disparados:{},pesos:[],acts:[],fit:{meta:null,inicial:null,altura:null},gps:null,agua:{},sueno:[],animo:{},foco:[],pomo:null,logros:{},revision:{},config:CFG0(),plan:{inicio:'2026-12-01',fin:'2027-06-30'},v:2});
 let MEM=null;
 function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(blank(),JSON.parse(r))}catch(e){}return blank()}
-function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){MEM=j}}
-let S=load();S.config=Object.assign(CFG0(),S.config||{});S.eventos=S.eventos||[];S.disparados=S.disparados||{};
+function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){MEM=j}try{reprogramar()}catch(e){}}
+let S=load();S.config=Object.assign(CFG0(),S.config||{});S.eventos=S.eventos||[];S.disparados=S.disparados||{};S.pesos=S.pesos||[];S.acts=S.acts||[];S.fit=Object.assign({meta:null,inicial:null,altura:null},S.fit||{});for(const[k,v]of[['agua',{}],['sueno',[]],['animo',{}],['foco',[]],['logros',{}],['revision',{}]])if(!S[k])S[k]=v;
 
 /* ========= Utilidades ========= */
 const $=s=>document.querySelector(s);
@@ -244,15 +257,18 @@ let tab='hoy',mesSel=hoy().slice(0,7);
 function vHoy(){
   const t=hoy(),p=S.plan,tot=dias(p.inicio,p.fin)+1,d=Math.min(tot,Math.max(0,dias(p.inicio,t)+1));
   const activas=S.metas.filter(m=>!m.archivada);
-  const habs=activas.filter(m=>m.tipo==='habito'),otras=activas.filter(m=>m.tipo!=='habito');
+  const habs=activas.filter(m=>m.tipo==='habito'),finMes=iso(new Date(+t.slice(0,4),+t.slice(5,7),0)),otras=activas.filter(m=>m.tipo==='numero'||(m.tipo==='hito'&&!m.hecho&&(m.fin||'')<=finMes));
   const mes=resumenMes(t.slice(0,7));
   let h=widgetClima()+widgetDolar();
   if(!notifOk())h+=`<section class="card row cta"><span style="font-size:22px">🔔</span><span class="grow small">Activá los avisos para que Rumbo te suene antes de cada evento.</span><button class="btn pri" style="flex:none" data-act="config">Activar</button></section>`;
   const prox=[];for(let i=0;i<7;i++){const f=addD(t,i);eventosDe(f).forEach(e=>prox.push([f,e]))}
   h+=`<h2>Agenda <button data-act="irAgenda">Calendario</button></h2>`+(prox.length?`<section class="card list">${prox.slice(0,6).map(([f,e])=>evItem(f,e,true)).join('')}</section>`:empty('Nada en los próximos 7 días. Decí: <b>“Recordame mañana a las 9 llamar al banco”</b>.'));
   h+=`<section class="card"><div class="row"><b>Plan de 6 meses</b><span class="muted small">Día ${d} de ${tot}</span></div>${meter(d/tot,null)}<div class="row small muted"><span>${fmtF(p.inicio)}</span><span>${fmtF(p.fin)}</span></div></section>`;
+  {const pi=pesoInfo(),km=kmEntre(t,t);h+=`<button class="card row cta" style="width:100%;text-align:left;color:inherit" data-act="irFisico"><span style="font-size:24px">${S.gps?'📍':'🏃'}</span><span class="grow"><b>${S.gps?'Actividad en curso · '+kmF(S.gps.km)+' km':'Hoy: '+kmF(km)+' km'}</b><span class="small muted" style="display:block">${pi?'Peso '+fmtN(pi.act)+' kg · '+fmtS(pi.pct)+'% desde el inicio':'Cargá tu peso para ver tu avance en %'}</span></span><span class="chip">Físico ›</span></button>`}
+  {const dw=new Date().getDay(),ws=dw===1?addD(lunes(t),-7):lunes(t);if((dw===0||dw===1)&&!S.revision[ws])h+=`<button class="card row cta" style="width:100%;text-align:left;color:inherit" data-act="irRevision"><span style="font-size:24px">🧭</span><span class="grow"><b>Revisión de la semana</b><span class="small muted" style="display:block">5 minutos para ver qué salió y qué cambiás. +20 XP</span></span><span class="chip">Hacer ›</span></button>`}
+  h+=cardAnimo()+cardAgua()+cardFoco();
   h+=`<h2>Hábitos de hoy</h2>`+(habs.length?`<section class="card list">${habs.map(m=>{const done=m.registros.some(r=>r.fecha===t),pr=progresoMeta(m);return `<button class="check ${done?'done':''}" data-act="toggleHab" data-id="${m.id}"><span class="box">${done?'✓':''}</span><span class="grow"><span class="t">${esc(m.titulo)}</span><span class="muted small">${pr.label}${pr.racha?' · racha de '+pr.racha+' sem.':''}</span></span>${chip(pr.estado)}</button>`}).join('')}</section>`:empty('Todavía no tenés hábitos. Tocá el micrófono y decí: <b>“Meta: ir al gimnasio 3 veces por semana”</b>.'));
-  h+=`<h2>Metas en curso</h2>`+(otras.length?`<section class="card list">${otras.map(metaRow).join('')}</section>`:empty('Decí: <b>“Meta: leer 6 libros para junio”</b> o <b>“Meta: terminar el curso para marzo”</b>.'));
+  h+=`<h2>Metas de este mes <button data-act="irMetas">Ver todas</button></h2>`+(otras.length?`<section class="card list">${otras.map(metaRow).join('')}</section>`:empty('Decí: <b>“Meta: leer 6 libros para junio”</b> o <b>“Meta: terminar el curso para marzo”</b>.'));
   h+=`<h2>Plata de ${MESES[+t.slice(5,7)-1]}</h2><section class="card tiles">${tile('Ingresos',mes.ing)}${tile('Gastos',mes.gas)}${tile('Ahorrado',mes.aho)}${tile('Libre',mes.ing-mes.gas-mes.aho)}</section>`;
   if(S.ahorros.length)h+=`<section class="card list">${S.ahorros.map(ahorroRow).join('')}</section>`;
   const notas=S.notas.slice(-3).reverse();
@@ -285,9 +301,11 @@ function vPlata(){
   h+=`<h2>Movimientos</h2>`+(ms.length?`<section class="card list">${ms.map(m=>{const a=S.ahorros.find(x=>x.id===m.ahorroId);const pos=m.tipo==='ingreso';return `<button class="item" data-act="verMov" data-id="${m.id}"><div class="row"><span class="grow"><span class="t">${esc(m.tipo==='gasto'?(m.cat||'Gasto'):a?a.nombre:lbl[m.tipo])}</span><span class="muted small">${fmtF(m.fecha)} · ${lbl[m.tipo]}${m.desc?' · '+esc(m.desc):''}</span></span><span class="amt ${pos?'pos':''}">${pos?'+':m.tipo==='gasto'?'−':''}${money(m.monto).replace('−','')}</span></div></button>`}).join('')}</section>`:empty('Sin movimientos este mes.'));
   return h;
 }
-function vProgreso(){
+function vProgreso(){return cardNivel()+vProgreso0()+animoStrip()+cardRevision()+cardLogros()}
+function animoStrip(){const t=hoy(),d=[...Array(14)].map((_,i)=>addD(t,i-13));if(!d.some(f=>S.animo[f]))return'';const p=animoPromedio(addD(t,-6),t);return `<h2>Ánimo · últimas 2 semanas</h2><section class="card"><div class="strip" style="grid-template-columns:repeat(14,minmax(0,1fr))">${d.map(f=>`<span title="${fmtF(f)}" style="font-size:16px;background:${S.animo[f]?'var(--accSoft)':'var(--track)'}">${S.animo[f]?CARAS[S.animo[f].v]:''}</span>`).join('')}</div><p class="small muted" style="margin:8px 0 0">${p?'Promedio de esta semana: '+CARAS[Math.round(p)]+' '+CARAS_T[Math.round(p)].toLowerCase():'Sin registros esta semana'}</p></section>`}
+function vProgreso0(){
   const act=S.metas.filter(m=>!m.archivada);
-  if(!act.length&&!S.ahorros.length&&!S.movs.length)return empty('Cuando cargues metas y movimientos, acá vas a ver cómo venís contra lo planeado.');
+  if(!act.length&&!S.ahorros.length&&!S.movs.length)return '<h2>Metas y plata</h2>'+empty('Cuando cargues metas y movimientos, acá vas a ver cómo venís contra lo planeado.');
   const est=act.map(m=>progresoMeta(m).estado).concat(S.ahorros.map(a=>ahorroInfo(a).estado));
   const n=k=>est.filter(e=>e===k).length;
   let h=`<section class="card tiles"><div class="tile"><div class="k">Metas al día o en camino</div><div class="v">${est.length?Math.round((n('ok')+n('camino'))/est.length*100):0}%</div></div><div class="tile"><div class="k">Atrasadas</div><div class="v">${n('atrasado')} de ${est.length}</div></div></section>`;
@@ -321,12 +339,14 @@ function aplicarTema(){const t=S.config.tema||'oscuro',r=document.documentElemen
 function fechaLarga(){const d=new Date();return cap(DIAS[d.getDay()])+' '+d.getDate()+' de '+MESES[d.getMonth()]}
 function render(scroll){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('#fechaHoy').textContent=fechaLarga();{const h=new Date().getHours();$('#saludo').textContent=tab==='hoy'?(h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches')+(S.config.nombre?', '+S.config.nombre:''):({agenda:'Agenda',metas:'Metas',plata:'Plata',progreso:'Progreso'})[tab]}
-  $('#view').innerHTML=({hoy:vHoy,agenda:vAgenda,metas:vMetas,plata:vPlata,progreso:vProgreso})[tab]();
+  $('#fechaHoy').textContent=fechaLarga();{const h=new Date().getHours();$('#saludo').textContent=tab==='hoy'?(h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches')+(S.config.nombre?', '+S.config.nombre:''):({agenda:'Agenda',metas:'Metas',fisico:'Físico',plata:'Plata',progreso:'Progreso'})[tab]}
+  $('#view').innerHTML=({hoy:vHoy,agenda:vAgenda,metas:vMetas,fisico:vFisico,plata:vPlata,progreso:vProgreso})[tab]();
+  roPeso.disconnect();const pf=$('#pesoChart');if(pf){roPeso.observe(pf);dibujarPeso()}
   if(scroll)window.scrollTo(0,0);
+  revisarLogros();
 }
 function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.remove('hidden')}
-function closeSheet(){$('#sheet').classList.add('hidden');try{rec&&rec.abort()}catch(e){}}
+function closeSheet(){$('#sheet').classList.add('hidden');try{rec&&rec.abort()}catch(e){}try{if(NATIVE&&NREC)P('SpeechRecognition').stop()}catch(e){}try{if(MAPA){MAPA.remove();MAPA=null}}catch(e){}}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function fieldHTML(f){
   const v=f.value??'',cls=f.only?`only ${f.only.map(o=>'o-'+o).join(' ')}`:'';
@@ -460,31 +480,63 @@ function categoria(n){
   const m=sinNumeros(n).match(/\ben\s+(?:el |la |los |las |un |una )?(.+)$/);
   return m?cap(m[1].split(' ').slice(0,3).join(' ')):'Varios';
 }
+let VOZF=null,FECHA_DEF=null;
+const fx=d=>VOZF||d;
+function fechaPasada(n){
+  const t=hoy();let m;
+  if(/\banteayer\b/.test(n))return addD(t,-2);
+  if(/\bayer\b/.test(n))return addD(t,-1);
+  if(m=n.match(/\bhace\s+(\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+dias?\b/))return addD(t,-(NUMW[m[1]]??+m[1]));
+  if(m=n.match(new RegExp('\\b(?:el\\s+)?(\\d{1,2})\\s+de\\s+('+MESRE+')\\b'))){const mi=MESES.indexOf(m[2]==='setiembre'?'septiembre':m[2]),y=new Date().getFullYear();let x=iso(new Date(y,mi,+m[1]));if(x>t)x=iso(new Date(y-1,mi,+m[1]));return x}
+  if(m=n.match(/\b(?:el|este)\s+(?:pasado\s+)?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/)){const k=(parseD(t).getDay()-DSEM[m[1]]+7)%7;return addD(t,-k)}
+  if(m=n.match(/\bel\s+(?:dia\s+)?(\d{1,2})\b(?!\s*(?:mil|km|kms|kilo|kilometros|kg|metros|minutos|min|[:.]\d|hs|horas|de\s+la|lucas|pesos))/)){const d=+m[1];if(d>=1&&d<=31){const now=new Date();let x=iso(new Date(now.getFullYear(),now.getMonth(),d));if(x>t)x=iso(new Date(now.getFullYear(),now.getMonth()-1,d));return x}}
+  return t;
+}
 function detectarArea(n){for(const k in AREA_KW)if(AREA_KW[k].test(n))return k;return'habitos'}
 const quitarPrefijo=(raw,re)=>raw.replace(re,'').trim();
 function interpretar(txt){
-  const raw=txt.trim(),n0=norm(raw),nums=numeros(raw),monto=nums.length?nums[0].n:null;
-  const fechaMov=/\banteayer\b/.test(n0)?addD(hoy(),-2):/\bayer\b/.test(n0)?addD(hoy(),-1):hoy();
-  const n=n0.replace(/^(?:(?:hoy|ayer|anteayer|recien|reci[eé]n|esta manana|esta tarde|esta noche|che|bueno|y)\s+)+/,'');
+  const raw=txt.trim(),n0=norm(raw);
+  const fechaMov=fechaPasada(n0);FECHA_DEF=fechaMov;
+  const n=n0.replace(/^(?:(?:(?:el|este)\s+(?:pasado\s+)?(?:domingo|lunes|martes|miercoles|jueves|viernes|sabado)|hace\s+\S+\s+dias?|el\s+\d{1,2}(?:\s+de\s+[a-z]+)?|hoy|ayer|anteayer|recien|reci[eé]n|esta manana|esta tarde|esta noche|che|bueno|y)\s+)+/,'');
+  const nums=numeros(n),monto=nums.length?nums[0].n:null;
   const {fecha,resto}=extraerFecha(n);
-  const nota={label:'Guardar como nota',fn:()=>{S.notas.push({id:uid(),fecha:hoy(),texto:raw});return'Nota guardada'}};
+  const nota={label:'Guardar como nota',fn:()=>{S.notas.push({id:uid(),fecha:fx(fechaMov),texto:raw});return'Nota guardada'}};
   const R=(desc,fn,extra=[])=>({desc,opciones:[{label:'Guardar',fn,pri:1},...extra,nota]});
   const crearAhorro=()=>{const nombre=nombrePara(resto.replace(/^(nueva )?meta de ahorro|^objetivo de ahorro|^quiero (ahorrar|juntar)|^meta\s+(ahorrar|juntar)/,''))||'Ahorro';
     return R(`Nueva meta de ahorro: <b>${esc(nombre)}</b> · ${monto?money(monto):'monto a definir'} · para el ${fmtF(fecha||S.plan.fin)}`,()=>{S.ahorros.push({id:uid(),nombre,objetivo:monto||0,inicio:hoy(),fin:fecha||S.plan.fin});return'Meta de ahorro creada'})};
   // Metas de ahorro
   if(/^((nueva )?meta de ahorro|objetivo de ahorro|quiero (ahorrar|juntar))\b/.test(n)||(/^(meta|mi meta es|me propongo)\b/.test(n)&&/\b(ahorrar|juntar)\b/.test(n)&&monto>=1000))return crearAhorro();
+  // Peso
+  if(/^(peso|pese|me pese|estoy pesando|estoy en|mi peso es|mi peso)\b/.test(n)&&monto>=25&&monto<=350)
+    return R(`Peso: <b>${fmtN(monto)} kg</b>${(()=>{const pi=pesoInfo();if(!pi)return'';const d=monto-pi.ini;return ' · '+fmtS(d)+' kg ('+fmtS(d/pi.ini*100)+'%) desde el inicio'})()}`,()=>{S.pesos.push({id:uid(),fecha:fx(fechaMov),kg:monto});return'Peso guardado'});
+  // Actividad
+  if(/^(camine|corri|trote|sali a (caminar|correr|trotar)|hice|fui a (caminar|correr|trotar))\b/.test(n)&&/\b(km|kms|kilometros?|metros|k)\b/.test(n)&&monto){
+    const tipo=/\b(corri|correr|trote|trotar|carrera)\b/.test(n)?'carrera':'caminata',km=/\bmetros\b/.test(n)&&!/\bkilometros?\b/.test(n)?monto/1000:monto;
+    let min=null,mm;if(mm=n.match(/\b(\d+|una|un|media|dos|tres)\s*(?:hora|horas|hs)\b/))min=(mm[1]==='media'?0.5:(NUMW[mm[1]]??+mm[1]))*60;
+    if(mm=n.match(/\b(\d+|[a-z]+)\s*(?:minutos|min)\b/)){const v=NUMW[mm[1]]??+mm[1];if(!isNaN(v))min=(min||0)+v}
+    return R(`${TIPOS[tipo]}: <b>${kmF(km)} km</b>${min?' en '+durF(min*60):''}`,()=>{const a={id:uid(),fecha:fx(fechaMov),tipo,km,seg:Math.round((min||0)*60),ini:null,gps:false,pts:[]};S.acts.push(a);const v=vincularMeta(a);return'Actividad guardada'+(v?' · '+v:'')});
+  }
+  // Agua
+  if(/^(tome|me tome|ya tome)\b.*\b(agua|vasos?)\b/.test(n)){let v=monto||1;if(/\blitros?\b/.test(n))v=Math.round((monto||1)*4);if(/\bmedio litro\b/.test(n))v=2;
+    return R(`Agua: <b>+${v} ${v===1?'vaso':'vasos'}</b> · ${fmtF(fechaMov)}`,()=>{const f=fx(fechaMov);S.agua[f]=(S.agua[f]||0)+v;return`💧 ${S.agua[f]} de ${aguaMeta()} vasos`})}
+  // Sueño
+  if(/^(dormi|anoche dormi|descanse)\b/.test(n)&&monto&&monto<=16){const hs=monto+(/\by media\b/.test(n)?0.5:/\by cuarto\b/.test(n)?0.25:0),f=n0.startsWith('anoche')||/^dormi/.test(n)?fechaMov:fechaMov;
+    return R(`Sueño: <b>${horasF(hs)}</b> la noche del ${fmtF(addD(f,-1))}`,()=>{const d=fx(f);S.sueno=S.sueno.filter(x=>x.fecha!==d);S.sueno.push({id:uid(),fecha:d,acostar:'',levantar:'',horas:hs});return'Noche guardada'})}
+  // Ánimo
+  if(/^(me siento|estoy|ando|hoy estoy|me senti)\b/.test(n)&&!monto){const v=/\b(re bien|muy bien|excelente|genial|barbaro|feliz|espectacular)\b/.test(n)?5:/\b(muy mal|horrible|pesimo|fatal|para el orto)\b/.test(n)?1:/\b(mal|triste|cansado|estresado|bajon|preocupado|ansioso|agotado)\b/.test(n)?2:/\b(bien|contento|tranquilo|motivado)\b/.test(n)?4:/\b(normal|mas o menos|ahi|regular)\b/.test(n)?3:null;
+    if(v)return R(`Ánimo: <b>${CARAS[v]} ${CARAS_T[v]}</b> · ${fmtF(fechaMov)}`,()=>{const f=fx(fechaMov);S.animo[f]={v,nota:(S.animo[f]&&S.animo[f].nota)||raw};return'Ánimo guardado'})}
   // Gasto
   if(/^(gaste|me gaste|pague|compre|gasto|salio|pago)\b/.test(n)&&monto){const cat=categoria(n);
-    return R(`Gasto de <b>${money(monto)}</b> · ${esc(cat)} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'gasto',monto,cat,desc:raw});return'Gasto anotado'})}
+    return R(`Gasto de <b>${money(monto)}</b> · ${esc(cat)} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'gasto',monto,cat,desc:raw});return'Gasto anotado'})}
   // Ingreso
   if(/^(cobre|me pagaron|me entro|me entraron|entro|entraron|ingrese|ingreso|gane|vendi|me depositaron|me transfirieron)\b/.test(n)&&monto){const cat=/sueldo|quincena|aguinaldo/.test(n)?'Sueldo':/venta|vendi|cliente/.test(n)?'Ventas':'Ingreso';
-    return R(`Ingreso de <b>${money(monto)}</b> · ${cat} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'ingreso',monto,cat,desc:raw});return'Ingreso anotado'})}
+    return R(`Ingreso de <b>${money(monto)}</b> · ${cat} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'ingreso',monto,cat,desc:raw});return'Ingreso anotado'})}
   // Retiro de ahorro
   if(/^(saque|retire|use|agarre)\b/.test(n)&&monto){const g=mejor(S.ahorros,n,'nombre');if(g||/ahorro/.test(n))
-    return R(`Retiro de <b>${money(monto)}</b> del ahorro${g?' · '+esc(g.nombre):''}`,()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'retiro',monto,ahorroId:g?g.id:'',desc:raw});return'Retiro anotado'})}
+    return R(`Retiro de <b>${money(monto)}</b> del ahorro${g?' · '+esc(g.nombre):''}`,()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'retiro',monto,ahorroId:g?g.id:'',desc:raw});return'Retiro anotado'})}
   // Aporte a ahorro
   if(/^(ahorre|guarde|separe|aparte|meti|puse|deposite|aporte|sume)\b/.test(n)&&monto){const g=mejor(S.ahorros,n,'nombre');
-    return R(`Ahorro de <b>${money(monto)}</b>${g?' para <b>'+esc(g.nombre)+'</b>':' (general)'} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'ahorro',monto,ahorroId:g?g.id:'',desc:raw});return'Ahorro anotado'})}
+    return R(`Ahorro de <b>${money(monto)}</b>${g?' para <b>'+esc(g.nombre)+'</b>':' (general)'} · ${fmtF(fechaMov)}`,()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'ahorro',monto,ahorroId:g?g.id:'',desc:raw});return'Ahorro anotado'})}
   // Evento / recordatorio
   const FH=fechaHora(raw);
   const blank=raw.split('').map((c,i)=>FH.spans.some(([x,y])=>i>=x&&i<y)?' ':c).join('');const libre=numeros(blank),montoL=libre.length?libre[0].n:null;
@@ -492,7 +544,7 @@ function interpretar(txt){
   if((esEv&&(FH.f||FH.h||FH.rep))||((FH.f||FH.rep)&&FH.h&&!montoL))return eventoDesdeVoz(raw,FH);
   // Nota
   if(/^(nota|anota|anotar|anotame|recorda|recordar|recordame|idea)\b/.test(n)){const texto=cap(quitarPrefijo(raw,/^\s*\S+\s*[:,]?\s*(que\s+)?/i));
-    return{desc:`Nota: “${esc(texto)}”`,opciones:[{label:'Guardar',pri:1,fn:()=>{S.notas.push({id:uid(),fecha:hoy(),texto});return'Nota guardada'}}]}}
+    const nf=FH.f||fechaMov;FECHA_DEF=nf;return{desc:`Nota: “${esc(texto)}”`,opciones:[{label:'Guardar',pri:1,fn:()=>{S.notas.push({id:uid(),fecha:fx(nf),texto});return'Nota guardada'}}]}}
   // Nueva meta
   if(/^(nueva meta|meta|mi meta es|quiero|me propongo|objetivo|voy a)\b/.test(n)){
     let titulo=cap(quitarPrefijo(raw,/^\s*(nueva meta|mi meta es|meta|quiero|me propongo|objetivo|voy a)\s*(de\s+)?[:,]?\s*/i));
@@ -507,16 +559,16 @@ function interpretar(txt){
   // Cumplimiento de una meta existente
   const m=mejor(S.metas.filter(x=>!x.archivada),n,'titulo');
   if(m){
-    if(m.tipo==='numero'){const v=monto??1;return R(`Sumar <b>${fmtN(v)} ${esc(m.unidad||'')}</b> a “${esc(m.titulo)}” · ${fmtF(fechaMov)}`,()=>{m.registros.push({id:uid(),fecha:fechaMov,valor:v,nota:raw});return'Avance registrado'})}
-    if(m.tipo==='habito')return R(`Marcar hecho: <b>${esc(m.titulo)}</b> · ${fmtF(fechaMov)}`,()=>{if(!m.registros.some(r=>r.fecha===fechaMov))m.registros.push({id:uid(),fecha:fechaMov,nota:raw});return'¡Bien ahí!'});
+    if(m.tipo==='numero'){const v=monto??1;return R(`Sumar <b>${fmtN(v)} ${esc(m.unidad||'')}</b> a “${esc(m.titulo)}” · ${fmtF(fechaMov)}`,()=>{m.registros.push({id:uid(),fecha:fx(fechaMov),valor:v,nota:raw});return'Avance registrado'})}
+    if(m.tipo==='habito')return R(`Marcar hecho: <b>${esc(m.titulo)}</b> · ${fmtF(fechaMov)}`,()=>{if(!m.registros.some(r=>r.fecha===fx(fechaMov)))m.registros.push({id:uid(),fecha:fx(fechaMov),nota:raw});return'¡Bien ahí!'});
     return R(`Marcar como lograda: <b>${esc(m.titulo)}</b>`,()=>{m.hecho=true;return'¡Meta lograda!'});
   }
   if((FH.f||FH.h)&&!montoL)return eventoDesdeVoz(raw,FH);
   // Monto sin verbo claro
   if(monto){const cat=categoria(n);return{desc:`Entendí <b>${money(monto)}</b>. ¿Qué fue?`,opciones:[
-    {label:'Gasto',pri:1,fn:()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'gasto',monto,cat,desc:raw});return'Gasto anotado'}},
-    {label:'Ingreso',fn:()=>{S.movs.push({id:uid(),fecha:fechaMov,tipo:'ingreso',monto,cat:'Ingreso',desc:raw});return'Ingreso anotado'}},
-    {label:'Ahorro',fn:()=>{const g=mejor(S.ahorros,n,'nombre');S.movs.push({id:uid(),fecha:fechaMov,tipo:'ahorro',monto,ahorroId:g?g.id:'',desc:raw});return'Ahorro anotado'}},nota]}}
+    {label:'Gasto',pri:1,fn:()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'gasto',monto,cat,desc:raw});return'Gasto anotado'}},
+    {label:'Ingreso',fn:()=>{S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'ingreso',monto,cat:'Ingreso',desc:raw});return'Ingreso anotado'}},
+    {label:'Ahorro',fn:()=>{const g=mejor(S.ahorros,n,'nombre');S.movs.push({id:uid(),fecha:fx(fechaMov),tipo:'ahorro',monto,ahorroId:g?g.id:'',desc:raw});return'Ahorro anotado'}},nota]}}
   return{desc:`No encontré una meta ni un monto. Lo guardo como nota:<br>“${esc(raw)}”`,opciones:[{...nota,label:'Guardar nota',pri:1}]};
 }
 
@@ -525,10 +577,11 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,pend=null;
 const MIC_SVG=document.querySelector('.mic').innerHTML;
 function abrirVoz(pref){
-  openSheet(`<h3>Decime</h3><button class="mic-big" id="micBig" data-act="escuchar" aria-label="Escuchar">${MIC_SVG}</button><p class="muted small" id="vozEstado" style="text-align:center">${SR?'Tocá el micrófono y hablá.':'Este navegador no trae reconocimiento de voz: usá el micrófono del teclado.'}</p><textarea id="vozTxt" rows="2" placeholder="Ej: gasté 12 mil en nafta">${esc(pref||'')}</textarea><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="pri" data-act="interpretar">Listo</button></div><div id="vozRes"></div>`);
-  if(pref)mostrar();else if(SR)escuchar();else $('#vozTxt').focus();
+  openSheet(`<h3>Decime</h3><button class="mic-big" id="micBig" data-act="escuchar" aria-label="Escuchar">${MIC_SVG}</button><p class="muted small" id="vozEstado" style="text-align:center">${SR||NATIVE?'Tocá el micrófono y hablá.':'Este navegador no trae reconocimiento de voz: usá el micrófono del teclado.'}</p><textarea id="vozTxt" rows="2" placeholder="Ej: gasté 12 mil en nafta">${esc(pref||'')}</textarea><div class="btns"><button class="ghost" data-act="close">Cancelar</button><button class="pri" data-act="interpretar">Listo</button></div><div id="vozRes"></div>`);
+  if(pref)mostrar();else if(SR||NATIVE)escuchar();else $('#vozTxt').focus();
 }
 function escuchar(){
+  if(NATIVE){escucharNativo();return}
   if(!SR)return;try{rec&&rec.abort()}catch(e){}
   rec=new SR();rec.lang='es-AR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   let fin='';const st=t=>{const s=$('#vozEstado');if(s)s.textContent=t};
@@ -540,8 +593,8 @@ function escuchar(){
 }
 function mostrar(){
   const ta=$('#vozTxt');if(!ta||!ta.value.trim())return;
-  pend=interpretar(ta.value);
-  $('#vozRes').innerHTML=`<div class="interp"><div>${pend.desc}</div><div class="btns">${pend.opciones.map((o,i)=>`<button class="${o.pri?'pri':'ghost'}" data-act="aplicar" data-i="${i}">${esc(o.label)}</button>`).join('')}</div></div>`;
+  FECHA_DEF=hoy();pend=interpretar(ta.value);
+  $('#vozRes').innerHTML=`<div class="interp"><div>${pend.desc}</div><div class="vf"><label for="vozF">Se guarda el</label><input type="date" id="vozF" value="${FECHA_DEF}"></div><div class="btns">${pend.opciones.map((o,i)=>`<button class="${o.pri?'pri':'ghost'}" data-act="aplicar" data-i="${i}">${esc(o.label)}</button>`).join('')}</div></div>`;
 }
 
 /* ========= Eventos ========= */
@@ -553,6 +606,29 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,id=b.dataset.id,M=()=>S.metas.find(x=>x.id===id),A=()=>S.ahorros.find(x=>x.id===id);
   switch(a){
     case'voz':abrirVoz();break;
+    case'irMetas':tab='metas';render(true);break;
+    case'irFisico':tab='fisico';render(true);break;
+    case'irRevision':tab='progreso';render();setTimeout(()=>$('#rv-bien')?.scrollIntoView({behavior:'smooth',block:'center'}),80);break;
+    case'animo':{const v=+b.dataset.v,t=hoy();S.animo[t]=Object.assign(S.animo[t]||{},{v});save();render();toast(CARAS[v]+' '+CARAS_T[v]);break}
+    case'animoNota':{const a=S.animo[hoy()]||{v:3};formSheet('¿Qué pasó hoy?',[{k:'nota',label:'Nota del día',type:'textarea',value:a.nota||''}],o=>{a.nota=(o.nota||'').trim();S.animo[hoy()]=a});break}
+    case'agua':{const t=hoy(),n=Math.max(0,(S.agua[t]||0)+(+b.dataset.d));S.agua[t]=n;save();render();if(+b.dataset.d>0&&n===aguaMeta())toast('💧 ¡Meta de agua cumplida!');break}
+    case'nuevoSueno':formSueno();break;
+    case'pomoIni':pomoIni(+b.dataset.m);break;
+    case'pomoCancel':S.pomo=null;clearInterval(PT);save();render();toast('Bloque cancelado');break;
+    case'pomoFin':clearInterval(PT);pomoTerminar(false);break;
+    case'guardarRev':{const w=b.dataset.w,o={};RQ.forEach(([k])=>o[k]=($('#rv-'+k)?.value||'').trim());S.revision[w]=o;save();render();toast('Revisión guardada · +20 XP');break}
+    case'miPlan':cargarMiPlan();break;
+    case'gpsIni':gpsIni(b.dataset.t);break;
+    case'gpsPausa':gpsPausa();break;
+    case'gpsFin':gpsFin();break;
+    case'nuevaAct':formAct();break;
+    case'verAct':verAct(S.acts.find(x=>x.id===id));break;
+    case'editarAct':formAct(S.acts.find(x=>x.id===id));break;
+    case'borrarAct':if(confirmar('¿Borrar esta actividad?')){S.acts=S.acts.filter(x=>x.id!==id);save();closeSheet();render();toast('Actividad borrada')}break;
+    case'nuevoPeso':formPeso();break;
+    case'cfgPeso':formCfgPeso();break;
+    case'borrarPeso':S.pesos=S.pesos.filter(x=>x.id!==id);save();render();toast('Registro quitado');break;
+    case'verNotaDia':break;
     case'irAgenda':tab='agenda';calDia=hoy();calMes=hoy().slice(0,7);render(true);break;
     case'dia':calDia=b.dataset.f;render();break;
     case'calMes':{const[y,m]=calMes.split('-').map(Number);calMes=iso(new Date(y,m-1+(+b.dataset.d),1)).slice(0,7);render();break}
@@ -570,7 +646,7 @@ document.addEventListener('click',e=>{
     case'escuchar':escuchar();break;
     case'interpretar':mostrar();break;
     case'ejemplo':abrirVoz(b.dataset.t);break;
-    case'aplicar':{const o=pend&&pend.opciones[+b.dataset.i];if(o){const msg=o.fn();save();closeSheet();render();toast(msg||'Listo')}break}
+    case'aplicar':{const o=pend&&pend.opciones[+b.dataset.i];if(o){VOZF=$('#vozF')?.value||null;let msg;try{msg=o.fn()}finally{VOZF=null}if(msg)msg+=' · '+fmtF(($('#vozF')?.value)||hoy());save();closeSheet();render();toast(msg||'Listo')}break}
     case'close':closeSheet();break;
     case'toggleHab':{const m=M(),t=hoy(),i=m.registros.findIndex(r=>r.fecha===t);if(i>=0)m.registros.splice(i,1);else{m.registros.push({id:uid(),fecha:t});toast('¡Bien ahí!')}save();render();break}
     case'verMeta':verMeta(M());break;
@@ -596,6 +672,7 @@ document.addEventListener('click',e=>{
     case'menu':openSheet(`<h3>Opciones</h3>
       <button class="item" data-act="tema"><span class="t">Tema: ${({oscuro:'Oscuro',claro:'Claro',auto:'Automático'})[S.config.tema||'oscuro']}</span><span class="muted small">Tocá para cambiar</span></button>
       <button class="item" data-act="config"><span class="t">Avisos, sonidos, clima y tema</span><span class="muted small">Sonido: ${SONIDOS[S.config.sonido]} · ${esc(S.config.ciudad.nombre)}</span></button>
+      <button class="item" data-act="miPlan"><span class="t">Cargar mi plan de 6 meses</span><span class="muted small">Hábitos y metas por mes (dic → jun). No duplica lo que ya tenés.</span></button>
       <button class="item" data-act="plan"><span class="t">Fechas del plan</span><span class="muted small">${fmtF(S.plan.inicio)} → ${fmtF(S.plan.fin)}</span></button>
       <button class="item" data-act="exportar"><span class="t">Exportar copia de seguridad</span><span class="muted small">Baja un .json con todo. Hacelo seguido.</span></button>
       <button class="item" data-act="importar"><span class="t">Importar copia de seguridad</span><span class="muted small">Reemplaza los datos actuales.</span></button>
@@ -603,7 +680,7 @@ document.addEventListener('click',e=>{
       <button class="item" data-act="reset"><span class="t" style="color:var(--bad)">Borrar todo</span></button>
       <div class="btns"><button class="ghost" data-act="close">Cerrar</button></div>`);break;
     case'plan':formSheet('Fechas del plan',[{k:'inicio',label:'Inicio',type:'date',value:S.plan.inicio},{k:'fin',label:'Fin',type:'date',value:S.plan.fin}],o=>{S.plan=o});break;
-    case'exportar':{const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='rumbo-backup-'+hoy()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Copia descargada');break}
+    case'exportar':{if(NATIVE){exportarNativo();break}const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='rumbo-backup-'+hoy()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Copia descargada');break}
     case'importar':$('#fileImp').click();break;
     case'resumen':{navigator.clipboard?.writeText(resumenTexto()).then(()=>toast('Resumen copiado'),()=>openSheet(`<h3>Resumen</h3><textarea rows="12">${esc(resumenTexto())}</textarea>`));break}
     case'reset':if(confirmar('¿Borrar TODOS los datos de Rumbo? No se puede deshacer.')){S=blank();save();closeSheet();render()}break;
@@ -616,6 +693,8 @@ function resumenTexto(){
   const L=[`Resumen Rumbo al ${fmtF(hoy())} (plan ${fmtF(S.plan.inicio)} → ${fmtF(S.plan.fin)})`,'','METAS:'];
   S.metas.filter(m=>!m.archivada).forEach(m=>{const p=progresoMeta(m);L.push(`- [${AREAS[m.area]}] ${m.titulo}: ${p.label} · ${CHIP[p.estado][1]}${p.cumpl!=null?' · '+Math.round(p.cumpl*100)+'% semanas cumplidas':''}`)});
   L.push('','AHORRO:');S.ahorros.forEach(a=>{const i=ahorroInfo(a);L.push(`- ${a.nombre}: ${money(i.real)} de ${money(a.objetivo)} (debería tener ${money(i.esperado)}) · falta ${money(i.porMes||0)}/mes`)});
+  L.push('',`NIVEL ${nivelDe(xpTotal())} (${xpTotal()} XP) · logros ${Object.keys(S.logros).length}/${LOGROS.length}`);{const p=animoPromedio(addD(hoy(),-6),hoy()),si=suenoInfo();L.push(`- Ánimo promedio 7 días: ${p?fmtN(Math.round(p*10)/10)+'/5':'—'} · sueño promedio: ${si&&si.prom?horasF(si.prom):'—'} · foco esta semana: ${S.foco.filter(f=>f.fecha>=lunes(hoy())).reduce((s,f)=>s+f.min,0)} min`)}
+  {const pi=pesoInfo();L.push('','FÍSICO:');if(pi)L.push(`- Peso ${fmtN(pi.act)} kg (${fmtS(pi.dif)} kg, ${fmtS(pi.pct)}% desde ${fmtN(pi.ini)} kg)${pi.meta?' · meta '+fmtN(pi.meta)+' kg':''}`);const t=hoy();L.push(`- Km esta semana: ${kmF(kmEntre(lunes(t),t))} · este mes: ${kmF(kmEntre(t.slice(0,7)+'-01',t))} · total: ${kmF(S.acts.reduce((s,x)=>s+x.km,0))}`)}
   const r=resumenMes(hoy().slice(0,7));L.push('',`MES ACTUAL: ingresos ${money(r.ing)}, gastos ${money(r.gas)}, ahorro ${money(r.aho)}`);
   return L.join('\n');
 }
@@ -632,12 +711,17 @@ function evItem(f,e,conDia){return `<button class="item" data-act="verEvento" da
 function vAgenda(){
   const[y,m]=calMes.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,nd=new Date(y,m,0).getDate(),t=hoy();
   let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
-  for(let d=1;d<=nd;d++){const f=`${y}-${pad(m)}-${pad(d)}`,n=eventosDe(f).length,hb=S.metas.some(x=>x.tipo==='habito'&&x.registros.some(r=>r.fecha===f));
-    cells+=`<button class="dia ${f===t?'hoy':''} ${f===calDia?'sel':''}" data-act="dia" data-f="${f}">${d}<i>${'<b></b>'.repeat(Math.min(3,n))}${hb?'<em></em>':''}</i></button>`}
-  let h=`<div class="monthnav"><button data-act="calMes" data-d="-1">‹</button><b>${MESES[m-1]} ${y}</b><button data-act="calMes" data-d="1">›</button></div><section class="card"><div class="cal">${['lu','ma','mi','ju','vi','sá','do'].map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div><div class="legend"><span><i style="background:var(--acc)"></i>Evento</span><span><i style="background:var(--s3)"></i>Hábito cumplido</span></div></section>`;
+  for(let d=1;d<=nd;d++){const f=`${y}-${pad(m)}-${pad(d)}`,n=eventosDe(f).length,hb=S.metas.some(x=>x.tipo==='habito'&&x.registros.some(r=>r.fecha===f)),an=S.notas.some(x=>x.fecha===f)||S.acts.some(x=>x.fecha===f)||S.pesos.some(x=>x.fecha===f);
+    cells+=`<button class="dia ${f===t?'hoy':''} ${f===calDia?'sel':''}" data-act="dia" data-f="${f}">${d}<i>${'<b></b>'.repeat(Math.min(2,n))}${hb?'<em></em>':''}${an?'<u></u>':''}</i></button>`}
+  let h=`<div class="monthnav"><button data-act="calMes" data-d="-1">‹</button><b>${MESES[m-1]} ${y}</b><button data-act="calMes" data-d="1">›</button></div><section class="card"><div class="cal">${['lu','ma','mi','ju','vi','sá','do'].map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div><div class="legend"><span><i style="background:var(--acc)"></i>Evento</span><span><i style="background:var(--s3)"></i>Hábito cumplido</span><span><i style="background:var(--s2)"></i>Notas, peso o km</span></div></section>`;
   const evs=eventosDe(calDia);
   h+=`<h2>${cap(DIAS[parseD(calDia).getDay()])} ${fmtF(calDia)} <button data-act="nuevoEvento" data-f="${calDia}">+ Evento</button></h2>`;
   h+=evs.length?`<section class="card list">${evs.map(e=>evItem(calDia,e)).join('')}</section>`:empty('Nada agendado este día. Tocá “+ Evento” o decí: <b>“Turno con el dentista el jueves a las 17”</b>.');
+  {const L=[];S.notas.filter(x=>x.fecha===calDia).forEach(x=>L.push(`<div class="item row"><span class="grow">📝 ${esc(x.texto)}</span><button class="chip" style="border:0" data-act="borrarNota" data-id="${x.id}">Quitar</button></div>`));
+   S.pesos.filter(x=>x.fecha===calDia).forEach(x=>L.push(`<div class="item">⚖️ Peso: <b>${fmtN(x.kg)} kg</b></div>`));
+   S.acts.filter(x=>x.fecha===calDia).forEach(x=>L.push(`<button class="item" data-act="verAct" data-id="${x.id}">${x.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[x.tipo]}: <b>${kmF(x.km)} km</b> · ${durF(x.seg)}</button>`));
+   S.movs.filter(x=>x.fecha===calDia).forEach(x=>L.push(`<div class="item row"><span class="grow">💵 ${esc(x.tipo==='gasto'?(x.cat||'Gasto'):x.tipo==='ingreso'?'Ingreso':x.tipo==='ahorro'?'Ahorro':'Retiro')}</span><span class="amt">${money(x.monto)}</span></div>`));
+   if(L.length)h+=`<h2>Lo que anotaste ese día</h2><section class="card list">${L.join('')}</section>`}
   const prox=[];for(let i=0;i<14;i++){const f=addD(t,i);eventosDe(f).forEach(e=>prox.push([f,e]))}
   if(prox.length)h+=`<h2>Próximas 2 semanas</h2><section class="card list">${prox.slice(0,15).map(([f,e])=>evItem(f,e,true)).join('')}</section>`;
   return h;
@@ -695,10 +779,10 @@ function eventoDesdeVoz(raw,FH){
   let tt=raw.split('');FH.spans.forEach(([a,b])=>{for(let i=a;i<b;i++)tt[i]=' '});
   let titulo=tt.join('').replace(/^\s*(record[aá]me|record[aá]|recordar|recu[eé]rdame|agend[aá]me|agend[aá]|agendar|evento)?\s*[:,]?\s*(que\s+)?(tengo\s+(que\s+)?)?/i,'').replace(/\s+(el|a|las|para|de|en)\s*$/i,'').replace(/^\s*(el|a|para)\s+/i,'').replace(/\s+/g,' ').trim();
   titulo=cap(titulo||'Recordatorio');
-  const f=FH.f||hoy(),h=FH.h||'',rep=FH.rep||'no',av=h?S.config.avisoDef:0;
+  const f=FH.f||hoy(),h=FH.h||'',rep=FH.rep||'no',av=h?S.config.avisoDef:0;FECHA_DEF=f;
   return{desc:`Evento: <b>${esc(titulo)}</b> · ${f===hoy()?'hoy':f===addD(hoy(),1)?'mañana':DIAS[parseD(f).getDay()]} ${fmtF(f)}${h?' a las '+h:' (todo el día)'}${rep!=='no'?' · '+REP[rep].toLowerCase():''} · 🔔 ${avisoTxt(av)}`,opciones:[
-    {label:'Agendar',pri:1,fn:()=>{S.eventos.push({id:uid(),titulo,fecha:f,hora:h,aviso:av,repetir:rep,nota:''});return'Evento agendado'}},
-    {label:'Guardar como nota',fn:()=>{S.notas.push({id:uid(),fecha:hoy(),texto:raw});return'Nota guardada'}}]};
+    {label:'Agendar',pri:1,fn:()=>{S.eventos.push({id:uid(),titulo,fecha:fx(f),hora:h,aviso:av,repetir:rep,nota:''});return'Evento agendado'}},
+    {label:'Guardar como nota',fn:()=>{S.notas.push({id:uid(),fecha:fx(f),texto:raw});return'Nota guardada'}}]};
 }
 
 /* Sonidos tranquilos (generados, sin archivos) */
@@ -715,8 +799,9 @@ function sonar(nombre){
 }
 
 /* Avisos */
-const notifOk=()=>'Notification' in window&&Notification.permission==='granted'&&S.config.notifs;
+const notifOk=()=>NATIVE?!!S.config.notifs:'Notification' in window&&Notification.permission==='granted'&&S.config.notifs;
 async function pedirNotif(){
+  if(NATIVE)return pedirNotifNativo();
   if(!('Notification' in window)){toast('Este navegador no permite notificaciones');return}
   try{const r=await Notification.requestPermission();S.config.notifs=r==='granted';save();toast(r==='granted'?'Avisos activados':'No se activaron los avisos');sonar()}catch(e){toast('No se pudieron activar')}
   if(!$('#sheet').classList.contains('hidden')&&$('#cSon'))formConfig();render();
@@ -731,6 +816,7 @@ function avisar(titulo,cuerpo,tag){
 function revisarAvisos(){
   const now=Date.now(),t=hoy();let cambio=false;
   S.pospuestos=S.pospuestos||[];const vencidos=S.pospuestos.filter(x=>now>=x.at);if(vencidos.length){S.pospuestos=S.pospuestos.filter(x=>now<x.at);cambio=true;vencidos.forEach(x=>avisar(x.titulo,x.cuerpo,x.k))}
+  if(NATIVE){if(cambio)save();return}
   for(const f of [t,addD(t,1)])for(const e of eventosDe(f)){
     if(e.aviso==null||e.aviso<0)continue;const[h,mi]=(e.hora||'09:00').split(':').map(Number),w=parseD(f);w.setHours(h,mi,0,0);
     const trig=w.getTime()-e.aviso*60e3,k=e.id+'@'+f;
@@ -751,12 +837,14 @@ function formConfig(){
   <label>Aviso por defecto de los eventos</label><select id="cDef">${AVISOS.filter(a=>a[0]>=0).map(([v,l])=>`<option value="${v}" ${v==c.avisoDef?'selected':''}>${l}</option>`).join('')}</select>
   <label>Recordarme los hábitos pendientes a las</label><input id="cHab" type="time" value="${esc(c.avisoHabitos||'')}">
   <label>Notificaciones del celular</label><button class="btn ${notifOk()?'ghost':'pri'}" style="width:100%" data-act="pedirNotif">${notifOk()?'✓ Activadas':'Activar notificaciones'}</button>
-  <p class="small muted">Rumbo te avisa si está abierta o quedó en segundo plano. Si la cerrás del todo, el celular la puede frenar. Para lo importante usá “Agregar al calendario del celu” en cada evento.</p>
+  ${NATIVE?'<p class="small muted">Los avisos llegan aunque Rumbo esté cerrada.</p>':''}<p class="small muted" style="${NATIVE?'display:none':''}">Rumbo te avisa si está abierta o quedó en segundo plano. Si la cerrás del todo, el celular la puede frenar. Para lo importante usá “Agregar al calendario del celu” en cada evento.</p>
+  <label>Avisarme por voz cada kilómetro</label><select id="cVoz"><option value="1" ${c.vozKm!==false?'selected':''}>Sí</option><option value="0" ${c.vozKm===false?'selected':''}>No</option></select>
+  <label>Recordarme tomar agua (cada 2 h, de 10 a 20)</label><select id="cAgua"><option value="0" ${!c.avisoAgua?'selected':''}>No</option><option value="1" ${c.avisoAgua?'selected':''}>Sí</option></select>
   <label>Ciudad del pronóstico</label><div class="row" style="gap:8px"><input id="cCiu" value="${esc(c.ciudad.nombre)}"><button class="btn ghost" style="flex:none" data-act="miUbic">📍 Acá</button></div>
   <div class="btns"><button class="ghost" data-act="close">Cerrar</button><button class="pri" data-act="guardarConfig">Guardar</button></div>`);
 }
 async function guardarConfig(){
-  const c=S.config;c.tema=$('#cTema').value;aplicarTema();c.sonido=$('#cSon').value;c.volumen=+$('#cVol').value;c.avisoDef=+$('#cDef').value;c.avisoHabitos=$('#cHab').value;
+  const c=S.config;c.tema=$('#cTema').value;aplicarTema();c.sonido=$('#cSon').value;c.volumen=+$('#cVol').value;c.avisoDef=+$('#cDef').value;c.avisoHabitos=$('#cHab').value;c.vozKm=$('#cVoz').value==='1';c.avisoAgua=$('#cAgua').value==='1';
   const nom=$('#cCiu').value.trim();
   if(nom&&nom!==c.ciudad.nombre){try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name='+encodeURIComponent(nom.split(',')[0]));const j=await r.json();const g=j.results&&j.results[0];if(g){c.ciudad={nombre:g.name+(g.admin1?', '+g.admin1:''),lat:g.latitude,lon:g.longitude}}else toast('No encontré esa ciudad')}catch(e){toast('Sin conexión para buscar la ciudad')}}
   save();closeSheet();render();toast('Guardado');actualizarExternos(true);
@@ -794,11 +882,355 @@ function widgetDolar(){
   const c=(x,nm,col)=>x?`<div class="fxc"><div class="k"><i style="background:${col}"></i>Dólar ${nm}</div><div class="v">${money(x.venta)}</div><div class="s">Compra ${x.compra!=null?money(x.compra):'—'}</div></div>`:'';
   return `<div class="fx">${c(of,'oficial','var(--s1)')}${c(bl,'blue','var(--s3)')}</div><div class="fxnote"><span>${tj?'Tarjeta '+money(tj.venta):''}${of&&bl?' · brecha '+Math.round((bl.venta/of.venta-1)*100)+'%':''}</span><span>act. ${hhmm(EXT.dolarT)}</span></div>`;
 }
+
+/* ========= Capa nativa (Android con Capacitor) ========= */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const _PL={};const P=n=>{if(!NATIVE)return null;if(!_PL[n]){try{_PL[n]=(CAP.Plugins&&CAP.Plugins[n])||CAP.registerPlugin(n)}catch(e){_PL[n]=null}}return _PL[n]};
+function anunciar(txt){
+  if(S.config.vozKm===false)return;
+  try{if(NATIVE){P('TextToSpeech')?.speak({text:txt,lang:'es-AR',rate:1.0,volume:1.0}).catch(()=>{})}
+  else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(txt);u.lang='es-AR';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}
+}
+const durTxt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return ((h?h+(h===1?' hora ':' horas '):'')+(m?m+(m===1?' minuto ':' minutos '):'')+(x&&!h?x+(x===1?' segundo':' segundos'):'')).trim()||'menos de un segundo'};
+
+/* ========= Físico: peso, actividad con GPS, agua y sueño ========= */
+const fmtS=(n,d=1)=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('es-AR',{maximumFractionDigits:d});
+const kmF=k=>(+k||0).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const durF=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`};
+const ritmoF=(seg,km)=>km>=0.05&&seg>0?durF(seg/km)+' /km':'—';
+const TIPOS={caminata:'Caminata',carrera:'Carrera'};
+function pesoInfo(){
+  const ps=S.pesos.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.id.localeCompare(b.id));if(!ps.length)return null;
+  const ini=S.fit.inicial||ps[0].kg,act=ps[ps.length-1].kg,meta=S.fit.meta||null,dif=act-ini,pct=dif/ini*100;
+  const prog=meta&&meta!==ini?Math.max(0,Math.min(1,(ini-act)/(ini-meta))):null;
+  const ant=ps.filter(p=>p.fecha<=addD(hoy(),-7)).pop();
+  const sem=ant?{d:act-ant.kg,p:(act-ant.kg)/ant.kg*100}:null;
+  const imc=S.fit.altura?act/((S.fit.altura/100)**2):null;
+  const bien=d=>meta&&meta!==ini&&d?Math.sign(meta-ini)===Math.sign(d):null;
+  return{ps,ini,act,meta,dif,pct,prog,sem,imc,bien,falta:meta?act-meta:null};
+}
+const pesoActual=()=>{const i=pesoInfo();return i?i.act:null};
+const kcal=a=>Math.round((pesoActual()||75)*a.km*(a.tipo==='carrera'?1.0:0.75));
+const kmEntre=(a,b)=>S.acts.filter(x=>x.fecha>=a&&x.fecha<=b).reduce((s,x)=>s+x.km,0);
+function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function rutaSVG(pts,h=150){
+  if(!pts||pts.length<2)return'';
+  const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),k=Math.cos(la[0]*Math.PI/180);
+  const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
+  const w=Math.max((x1-x0)*k,1e-6),hh=Math.max(y1-y0,1e-6),s=Math.min(280/w,(h-20)/hh);
+  const Q=pts.map(p=>[(10+((p[1]-x0)*k)*s+(280-w*s)/2).toFixed(1),(10+(y1-p[0])*s+((h-20)-hh*s)/2).toFixed(1)]);
+  return `<svg viewBox="0 0 300 ${h}" style="width:100%;height:${h}px;display:block;background:var(--track);border-radius:16px;margin-top:10px" aria-label="Recorrido"><polyline points="${Q.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${Q[0][0]}" cy="${Q[0][1]}" r="6" fill="var(--s3)"/><circle cx="${Q[Q.length-1][0]}" cy="${Q[Q.length-1][1]}" r="6" fill="var(--s2)"/></svg>`;
+}
+function records(){
+  const A=S.acts.filter(a=>a.km>0);if(!A.length)return null;
+  const largo=A.reduce((b,a)=>a.km>b.km?a:b);
+  const conR=A.filter(a=>a.km>=1&&a.seg>0),rapido=conR.length?conR.reduce((b,a)=>a.seg/a.km<b.seg/b.km?a:b):null;
+  let split=null;A.forEach(a=>(a.splits||[]).forEach(s=>{if(s>0&&(!split||s<split.s))split={s,a}}));
+  const sem={};A.forEach(a=>{const w=lunes(a.fecha);sem[w]=(sem[w]||0)+a.km});const mw=Object.entries(sem).sort((a,b)=>b[1]-a[1])[0];
+  return{largo,rapido,split,semana:mw?{w:mw[0],km:mw[1]}:null};
+}
+const aguaHoy=f=>(S.agua[f||hoy()]||0);
+const aguaMeta=()=>S.fit.agua||8;
+function suenoInfo(){
+  const ss=S.sueno.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha));if(!ss.length)return null;
+  const ult=ss[ss.length-1],d7=ss.filter(x=>x.fecha>addD(hoy(),-7)),prom=d7.length?d7.reduce((s,x)=>s+x.horas,0)/d7.length:null;
+  return{ult,prom,n7:d7.length,meta:S.fit.sueno||7};
+}
+const horasF=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return H+' h'+(M?' '+pad(M):'')};
+function cardAgua(){
+  const n=aguaHoy(),m=aguaMeta();
+  return `<section class="card"><div class="row"><b>💧 Agua de hoy</b><span class="small muted">${n} de ${m} vasos · ${(n*0.25).toLocaleString('es-AR')} L</span></div>${meter(n/m,null)}
+  <div class="row" style="gap:10px;margin-top:10px"><button class="btn ghost" style="flex:none;width:56px" data-act="agua" data-d="-1" aria-label="Sacar un vaso">−</button><button class="btn pri" data-act="agua" data-d="1">+ 1 vaso</button></div></section>`;
+}
+function vFisico(){
+  const t=hoy(),pi=pesoInfo(),g=S.gps;let h='';
+  if(g){const run=!!g.desde;
+    h+=`<section class="card gps"><div class="row"><b>${TIPOS[g.tipo]} en curso</b><span class="chip ${run?'ok':'camino'}">${run?'● Grabando':'❚❚ En pausa'}</span></div>
+    <div class="gbig"><span id="gKm">${kmF(g.km)}</span><small>km</small></div>
+    <div class="g3"><div><span class="k">Tiempo</span><b id="gT">${durF(gpsSeg()/1000)}</b></div><div><span class="k">Ritmo</span><b id="gR">${ritmoF(gpsSeg()/1000,g.km)}</b></div><div><span class="k">GPS</span><b id="gA">${g.acc?'±'+g.acc+' m':'buscando…'}</b></div></div>
+    <div id="gSp" class="small muted" style="margin-top:8px">${(g.splits||[]).map((s,i)=>`Km ${i+1}: <b>${durF(s)}</b>`).join(' · ')}</div>
+    <div id="gMap">${rutaSVG(g.pts,140)}</div>
+    <div class="btns"><button class="ghost" data-act="gpsPausa">${run?'Pausar':'Seguir'}</button><button class="pri" data-act="gpsFin">Terminar y guardar</button></div>
+    <p class="small muted" style="margin:10px 2px 0">${NATIVE?'Podés bloquear el celu: Rumbo sigue midiendo y te avisa por voz cada kilómetro.':'En la versión web dejá Rumbo abierta con la pantalla prendida. La app de Android mide con el celu bloqueado.'}</p></section>`;
+  }else h+=`<section class="card"><b>Salir a moverte</b><p class="small muted" style="margin:4px 0 0">El GPS mide los km, el tiempo y el ritmo de cada kilómetro${NATIVE?', aunque bloquees el celu':''}.</p><div class="btns"><button class="pri" data-act="gpsIni" data-t="caminata">🚶 Caminar</button><button class="pri" data-act="gpsIni" data-t="carrera">🏃 Correr</button></div></section>`;
+  const sem=lunes(t),mes=t.slice(0,7)+'-01',dias7=[...Array(7)].map((_,i)=>addD(t,i-6)),k7=dias7.map(f=>kmEntre(f,f)),mx=Math.max(1,...k7),kmS=kmEntre(sem,t),mS=S.fit.kmSemana;
+  h+=`<h2>Kilómetros <button data-act="nuevaAct">+ Cargar a mano</button></h2><section class="card">${mS?`<div class="row"><b>Meta de la semana</b><span class="small muted">${kmF(kmS)} de ${kmF(mS)} km</span></div>${meter(kmS/mS,((parseD(t).getDay()+6)%7+1)/7,'La marca es dónde deberías ir hoy')}`:''}
+  <div class="tiles" style="margin-top:${mS?14:0}px"><div class="tile"><div class="k">Hoy</div><div class="v">${kmF(kmEntre(t,t))} km</div></div><div class="tile"><div class="k">Esta semana</div><div class="v">${kmF(kmS)} km</div></div><div class="tile"><div class="k">Este mes</div><div class="v">${kmF(kmEntre(mes,t))} km</div></div><div class="tile"><div class="k">Total</div><div class="v">${kmF(S.acts.reduce((s,x)=>s+x.km,0))} km</div></div></div>
+  <div class="bars" style="height:110px;margin-top:14px">${k7.map((k,i)=>`<div class="g"><i style="height:${k/mx*100}%;max-width:28px;background:linear-gradient(var(--acc),var(--acc2))" title="${fmtF(dias7[i])}: ${kmF(k)} km"></i></div>`).join('')}</div><div class="xl">${dias7.map(f=>`<span>${f===t?'Hoy':cap(DIAS[parseD(f).getDay()].slice(0,2))}</span>`).join('')}</div></section>`;
+  const R=records();
+  if(R)h+=`<h2>Tus récords</h2><section class="card cmp" style="margin-top:0;font-size:14px"><span>🏁 Más larga</span><b>${kmF(R.largo.km)} km · ${fmtF(R.largo.fecha)}</b>${R.rapido?`<span>⚡ Mejor ritmo (1 km o más)</span><b>${ritmoF(R.rapido.seg,R.rapido.km)}</b>`:''}${R.split?`<span>⏱️ Kilómetro más rápido</span><b>${durF(R.split.s)}</b>`:''}${R.semana?`<span>📅 Mejor semana</span><b>${kmF(R.semana.km)} km</b>`:''}</section>`;
+  h+=`<h2>Peso <button data-act="nuevoPeso">+ Pesarme</button></h2>`;
+  if(!pi)h+=empty('Cargá tu peso de hoy con <b>“+ Pesarme”</b> o decí: <b>“Peso 92 kilos”</b>. Después te muestro cuánto bajás o subís, en kilos y en porcentaje.');
+  else{const col=v=>{const b=pi.bien(v);return b==null?'var(--tx)':b?'var(--ok)':'var(--bad)'};
+    h+=`<section class="card"><div class="row" style="align-items:flex-end"><div><div class="muted small">Peso actual</div><div class="pbig">${fmtN(pi.act)} <small>kg</small></div></div><div style="text-align:right"><div class="pct" style="color:${col(pi.dif)}">${fmtS(pi.pct)}%</div><div class="small muted">${fmtS(pi.dif)} kg desde ${fmtN(pi.ini)} kg</div></div></div>
+    ${pi.meta?`${meter(pi.prog||0,null,'Avance hacia tu meta')}<div class="row small muted"><span>Meta ${fmtN(pi.meta)} kg · ${Math.round((pi.prog||0)*100)}% logrado</span><span>${Math.abs(pi.falta)<0.05?'¡Llegaste!':'Faltan '+fmtN(Math.abs(Math.round(pi.falta*10)/10))+' kg'}</span></div>`:`<button class="btn ghost" style="width:100%;margin-top:12px" data-act="cfgPeso">Poner meta de peso</button>`}
+    <div class="cmp muted" style="margin-top:12px">${pi.sem?`<span>Últimos 7 días</span><span style="color:${col(pi.sem.d)}">${fmtS(pi.sem.d)} kg (${fmtS(pi.sem.p)}%)</span>`:''}${pi.imc?`<span>IMC</span><span>${fmtN(Math.round(pi.imc*10)/10)}</span>`:''}<span>Registros</span><span>${pi.ps.length}</span></div>
+    <div class="fig" id="pesoFig"><svg id="pesoChart"></svg></div></section>
+    <section class="card list">${pi.ps.slice().reverse().slice(0,10).map((p,i)=>{const prev=pi.ps[pi.ps.length-2-i];return `<div class="item row"><span class="grow">${fmtF(p.fecha)}</span><b>${fmtN(p.kg)} kg</b>${prev?`<span class="small" style="min-width:64px;text-align:right;color:${col(p.kg-prev.kg)}">${fmtS(p.kg-prev.kg)}</span>`:'<span style="min-width:64px"></span>'}<button class="chip" style="border:0" data-act="borrarPeso" data-id="${p.id}">Quitar</button></div>`}).join('')}</section>`}
+  h+=`<h2>Agua y sueño</h2>`+cardAgua();
+  const si=suenoInfo();
+  h+=`<section class="card"><div class="row"><b>😴 Sueño</b><button class="chip" style="border:0" data-act="nuevoSueno">+ Cargar noche</button></div>${si?`<div class="tiles" style="margin-top:10px"><div class="tile"><div class="k">Anoche${si.ult.fecha!==t?' ('+fmtF(si.ult.fecha)+')':''}</div><div class="v">${horasF(si.ult.horas)}</div></div><div class="tile"><div class="k">Promedio 7 días</div><div class="v" style="color:${si.prom!=null&&si.prom<si.meta-0.25?'var(--bad)':'var(--tx)'}">${si.prom!=null?horasF(si.prom):'—'}</div></div></div><p class="small muted" style="margin:8px 0 0">Meta: ${horasF(si.meta)} por noche${si.ult.acostar?` · anoche te acostaste ${si.ult.acostar} y te levantaste ${si.ult.levantar}`:''}.</p>`:`<p class="small muted" style="margin:6px 0 0">Decí <b>“Dormí 7 horas”</b> o cargá a qué hora te acostaste y te levantaste.</p>`}</section>`;
+  h+=`<div class="btn-row"><button class="btn" data-act="cfgPeso">Mis metas físicas</button></div>`;
+  const acts=S.acts.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ini||0)-(a.ini||0));
+  h+=`<h2>Actividades</h2>`+(acts.length?`<section class="card list">${acts.slice(0,30).map(a=>`<button class="item" data-act="verAct" data-id="${a.id}"><div class="row"><span class="grow"><span class="t">${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]} · ${kmF(a.km)} km</span><span class="small muted">${fmtF(a.fecha)} · ${durF(a.seg)} · ${ritmoF(a.seg,a.km)}${a.gps?' · GPS':''}</span></span><span class="small muted">${kcal(a)} kcal</span></div></button>`).join('')}</section>`:empty('Todavía no hay actividades. Tocá <b>Caminar</b> o <b>Correr</b>, o decí: <b>“Caminé 4 km en 45 minutos”</b>.'));
+  return h;
+}
+function dibujarPeso(){
+  const s=$('#pesoChart'),pi=pesoInfo();if(!s||!pi)return;
+  const W=s.clientWidth||320,H=s.clientHeight||160,ps=pi.ps.slice(-30),vs=ps.map(p=>p.kg).concat(pi.meta?[pi.meta]:[]);
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<2){lo-=1;hi+=1}const pd=(hi-lo)*.12;lo-=pd;hi+=pd;
+  const x=i=>ps.length<2?W/2:16+(W-32)*i/(ps.length-1),y=v=>12+(H-34)*(hi-v)/(hi-lo);
+  let g='';if(pi.meta)g+=`<line x1="0" x2="${W}" y1="${y(pi.meta)}" y2="${y(pi.meta)}" stroke="var(--ok)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W-4}" y="${y(pi.meta)-6}" text-anchor="end" font-size="12" fill="var(--ok)">meta ${fmtN(pi.meta)}</text>`;
+  g+=`<polyline points="${ps.map((p,i)=>x(i)+','+y(p.kg)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+ps.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="4" fill="var(--card)" stroke="var(--acc)" stroke-width="2.5"><title>${fmtF(p.fecha)}: ${fmtN(p.kg)} kg</title></circle>`).join('');
+  g+=`<text x="16" y="${H-6}" font-size="12" fill="var(--tx2)">${fmtF(ps[0].fecha)}</text>${ps.length>1?`<text x="${W-16}" y="${H-6}" font-size="12" fill="var(--tx2)" text-anchor="end">${fmtF(ps[ps.length-1].fecha)}</text>`:''}`;
+  s.innerHTML=g;
+}
+const roPeso=new ResizeObserver(()=>dibujarPeso());
+/* GPS: en Android usa el plugin de segundo plano; en la web, watchPosition */
+let WID=null,WL=null,GT=null,BGW=null;
+const gpsSeg=()=>{const g=S.gps;return g?g.acum+(g.desde?Date.now()-g.desde:0):0};
+async function wake(){try{if(!NATIVE&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
+function gpsIni(tipo){
+  if(!NATIVE&&!navigator.geolocation){toast('Este navegador no tiene GPS');return}
+  if(!NATIVE&&location.protocol!=='https:'&&location.hostname!=='localhost'){toast('El GPS necesita la app instalada (https)');return}
+  S.gps={tipo,fecha:hoy(),ini:Date.now(),acum:0,desde:Date.now(),km:0,last:null,pts:[],acc:null,splits:[]};save();gpsWatch();render(true);
+  anunciar(tipo==='carrera'?'Arrancamos. Buena carrera.':'Arrancamos. Buena caminata.');
+}
+function gpsWatch(){
+  if(NATIVE){
+    if(BGW==null){const BG=P('BackgroundGeolocation');
+      BGW=BG.addWatcher({backgroundTitle:'Rumbo está midiendo tu '+(S.gps&&S.gps.tipo==='carrera'?'carrera':'caminata'),backgroundMessage:'Tocá para volver a Rumbo',requestPermissions:true,stale:false,distanceFilter:0},
+        (loc,err)=>{if(err){if(err.code==='NOT_AUTHORIZED'){toast('Rumbo necesita permiso de ubicación');try{BG.openSettings()}catch(e){}}return}
+          if(loc)gpsPos({coords:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy??20},timestamp:loc.time||Date.now()})}).catch(()=>{BGW=null;toast('No pude prender el GPS')});
+    }
+  }else if(WID==null)WID=navigator.geolocation.watchPosition(gpsPos,e=>{if(e.code===1){toast('Rumbo no tiene permiso de ubicación. Activalo en los ajustes.');}else{const a=$('#gA');if(a)a.textContent='sin señal'}},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  wake();clearInterval(GT);GT=setInterval(gpsTick,1000);
+}
+function gpsStop(){
+  if(NATIVE&&BGW!=null){const id=BGW;BGW=null;Promise.resolve(id).then(x=>x&&P('BackgroundGeolocation').removeWatcher({id:x})).catch(()=>{})}
+  if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null}clearInterval(GT);GT=null;try{WL&&WL.release()}catch(e){}WL=null;
+}
+function gpsPos(p){
+  const g=S.gps;if(!g)return;const c=p.coords;g.acc=Math.round(c.accuracy);
+  if(!g.desde||c.accuracy>35){gpsTick();return}
+  const pt={lat:c.latitude,lon:c.longitude,t:p.timestamp||Date.now()};
+  if(g.last){const d=hav(g.last,pt),dt=(pt.t-g.last.t)/1000,vmax=g.tipo==='carrera'?8:4;
+    if(d<4){gpsTick();return}
+    if(dt>0&&d/dt>vmax){g.last=pt;gpsTick();return}
+    g.km+=d/1000;
+    const lp=g.pts[g.pts.length-1];if(!lp||hav({lat:lp[0],lon:lp[1]},pt)>15){g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);if(g.pts.length>2000)g.pts=g.pts.filter((_,i)=>i%2===0)}
+    g.splits=g.splits||[];const n=Math.floor(g.km);
+    if(n>g.splits.length){const tot=gpsSeg()/1000,prev=g.splits.reduce((a,x)=>a+x,0),sp=Math.round(tot-prev);g.splits.push(sp);save();
+      anunciar(`Kilómetro ${n}. Tiempo total ${durTxt(tot)}. Este kilómetro en ${durTxt(sp)}.`)}
+  }else if(!g.pts.length)g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);
+  g.last=pt;if(Date.now()-(g._sv||0)>8000){g._sv=Date.now();save()}
+  gpsTick(true);
+}
+function gpsTick(mapa){
+  const g=S.gps;if(!g||tab!=='fisico')return;const s=gpsSeg()/1000,set=(i,v)=>{const e=$(i);if(e)e.textContent=v};
+  set('#gKm',kmF(g.km));set('#gT',durF(s));set('#gR',ritmoF(s,g.km));set('#gA',g.acc?'±'+g.acc+' m':'buscando…');
+  if(mapa){const m=$('#gMap');if(m)m.innerHTML=rutaSVG(g.pts,140);const sp=$('#gSp');if(sp)sp.innerHTML=(g.splits||[]).map((s,i)=>`Km ${i+1}: <b>${durF(s)}</b>`).join(' · ')}
+}
+function gpsPausa(){const g=S.gps;if(!g)return;if(g.desde){g.acum+=Date.now()-g.desde;g.desde=null;anunciar('Pausa')}else{g.desde=Date.now();g.last=null;wake();anunciar('Seguimos')}save();render()}
+function gpsFin(){
+  const g=S.gps;if(!g)return;const seg=Math.round(gpsSeg()/1000);gpsStop();S.gps=null;
+  if(g.km<0.01){save();render();toast('No se registró distancia, no guardé nada');return}
+  const antes=records();
+  let pts=g.pts;if(pts.length>300){const k=Math.ceil(pts.length/300);pts=pts.filter((_,i)=>i%k===0||i===pts.length-1)}
+  const a={id:uid(),fecha:g.fecha,tipo:g.tipo,km:Math.round(g.km*1000)/1000,seg,ini:g.ini,gps:true,pts,splits:g.splits||[]};
+  S.acts.push(a);const v=vincularMeta(a);
+  const R=records();let rec='';
+  if(antes){if(R.largo.id===a.id&&a.km>antes.largo.km)rec='Tu caminata más larga';else if(R.rapido&&R.rapido.id===a.id&&(!antes.rapido||a.seg/a.km<antes.rapido.seg/antes.rapido.km))rec='Tu mejor ritmo'}
+  save();render();verAct(a);anunciar(`Terminaste. ${kmF(a.km).replace(',',' coma ')} kilómetros en ${durTxt(seg)}.${rec?' ¡Nuevo récord! '+rec+'.':''}`);
+  toast(`Guardado: ${kmF(a.km)} km`+(rec?' · 🏆 '+rec:'')+(v?' · '+v:''));
+}
+function vincularMeta(a){
+  const re=a.tipo==='carrera'?/\b(corr|trot|run)/:/\b(camin|pasos|andar|mover)/,ms=S.metas.filter(m=>!m.archivada&&re.test(norm(m.titulo)));let out='';
+  for(const m of ms){if(m.tipo==='habito'&&!m.registros.some(r=>r.fecha===a.fecha)){m.registros.push({id:uid(),fecha:a.fecha,nota:'Actividad '+kmF(a.km)+' km'});out='hábito marcado'}
+    else if(m.tipo==='numero'&&/km|kilometr/.test(norm(m.unidad||''))){m.registros.push({id:uid(),fecha:a.fecha,valor:a.km,nota:'Actividad'});out='sumado a tu meta'}}
+  return out;
+}
+let MAPA=null;
+function verAct(a){
+  if(!a)return;const sp=a.splits||[],best=sp.length?Math.min(...sp):null,usaMapa=window.L&&a.pts&&a.pts.length>1&&navigator.onLine;
+  openSheet(`<h3>${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]}</h3><p class="muted" style="margin-top:-6px">${cap(DIAS[parseD(a.fecha).getDay()])} ${fmtF(a.fecha)}${a.ini?' · '+hhmm(a.ini):''}</p>
+  <div class="tiles"><div class="tile"><div class="k">Distancia</div><div class="v">${kmF(a.km)} km</div></div><div class="tile"><div class="k">Tiempo</div><div class="v">${durF(a.seg)}</div></div><div class="tile"><div class="k">Ritmo</div><div class="v">${ritmoF(a.seg,a.km)}</div></div><div class="tile"><div class="k">Calorías aprox.</div><div class="v">${kcal(a)}</div></div></div>
+  ${usaMapa?'<div id="mapa" style="height:230px;border-radius:16px;margin-top:12px;overflow:hidden"></div>':rutaSVG(a.pts,170)}
+  ${sp.length?`<h2>Por kilómetro</h2><div class="card list" style="box-shadow:none;background:var(--bg)">${sp.map((s,i)=>`<div class="item row small"><span class="grow">Km ${i+1}</span><b style="color:${s===best&&sp.length>1?'var(--ok)':'inherit'}">${durF(s)} /km${s===best&&sp.length>1?' ⚡':''}</b></div>`).join('')}</div>`:''}
+  <p class="small muted">Las calorías son una estimación según tu peso.</p>
+  <div class="btns"><button class="ghost" data-act="editarAct" data-id="${a.id}">Editar</button><button class="danger" data-act="borrarAct" data-id="${a.id}">Borrar</button></div>`);
+  if(usaMapa){setTimeout(()=>{try{if(MAPA){MAPA.remove();MAPA=null}MAPA=L.map('mapa',{zoomControl:false,attributionControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAPA);
+    const pl=L.polyline(a.pts,{color:'#5b5ef4',weight:5}).addTo(MAPA);L.circleMarker(a.pts[0],{radius:7,color:'#fff',fillColor:'#00b894',fillOpacity:1}).addTo(MAPA);L.circleMarker(a.pts[a.pts.length-1],{radius:7,color:'#fff',fillColor:'#f47230',fillOpacity:1}).addTo(MAPA);
+    MAPA.fitBounds(pl.getBounds(),{padding:[20,20]})}catch(e){const m=$('#mapa');if(m)m.outerHTML=rutaSVG(a.pts,170)}},60)}
+}
+function formAct(a){
+  const n=!a;a=a||{fecha:hoy(),tipo:'caminata',km:null,seg:null};
+  formSheet(n?'Cargar actividad':'Editar actividad',[
+    {k:'tipo',label:'Tipo',type:'select',options:Object.entries(TIPOS),value:a.tipo},
+    {k:'km',label:'Kilómetros',type:'number',value:a.km,req:1},
+    {k:'min',label:'Minutos',type:'number',value:a.seg?Math.round(a.seg/60):null},
+    {k:'fecha',label:'Fecha',type:'date',value:a.fecha,req:1}
+  ],o=>{if(!o.km||o.km<=0)return false;const x={tipo:o.tipo,km:o.km,seg:Math.round((o.min||0)*60),fecha:o.fecha};
+    if(n){const na={id:uid(),ini:null,gps:false,pts:[],...x};S.acts.push(na);vincularMeta(na)}else Object.assign(a,x);toast('Actividad guardada')});
+}
+function formPeso(){formSheet('Pesarme',[{k:'kg',label:'Peso (kg)',type:'number',value:pesoActual(),req:1},{k:'fecha',label:'Fecha',type:'date',value:hoy(),req:1}],o=>{if(!o.kg||o.kg<20||o.kg>350)return false;S.pesos.push({id:uid(),fecha:o.fecha,kg:o.kg});toast('Peso guardado')})}
+function formCfgPeso(){const pi=pesoInfo();formSheet('Mis metas físicas',[
+  {k:'meta',label:'Peso al que querés llegar (kg)',type:'number',value:S.fit.meta},
+  {k:'inicial',label:'Peso inicial (vacío = tu primer registro)',type:'number',value:S.fit.inicial,ph:pi?fmtN(pi.ps[0].kg):''},
+  {k:'altura',label:'Altura en cm (para el IMC)',type:'number',value:S.fit.altura},
+  {k:'kmSemana',label:'Kilómetros por semana',type:'number',value:S.fit.kmSemana},
+  {k:'agua',label:'Vasos de agua por día (250 ml)',type:'number',value:S.fit.agua||8},
+  {k:'sueno',label:'Horas de sueño por noche',type:'number',value:S.fit.sueno||7}
+],o=>{S.fit={meta:o.meta||null,inicial:o.inicial||null,altura:o.altura||null,kmSemana:o.kmSemana||null,agua:o.agua||8,sueno:o.sueno||7};toast('Metas guardadas')})}
+function formSueno(){
+  formSheet('Cargar noche',[
+    {k:'fecha',label:'Día que te levantaste',type:'date',value:hoy(),req:1},
+    {k:'acostar',label:'Me acosté a las',type:'time',value:'23:30'},
+    {k:'levantar',label:'Me levanté a las',type:'time',value:'07:00'},
+    {k:'horas',label:'O directamente: horas dormidas',type:'number',value:null}
+  ],o=>{let h=o.horas;if(!h&&o.acostar&&o.levantar){const[a,b]=o.acostar.split(':').map(Number),[c,d]=o.levantar.split(':').map(Number);h=((c*60+d)-(a*60+b)+1440)%1440/60}
+    if(!h||h<=0||h>16)return false;S.sueno=S.sueno.filter(x=>x.fecha!==o.fecha);S.sueno.push({id:uid(),fecha:o.fecha,acostar:o.horas?'':o.acostar,levantar:o.horas?'':o.levantar,horas:Math.round(h*100)/100});toast('Noche guardada: '+horasF(h))});
+}
+if(S.gps){if(S.gps.desde){S.gps.last=null;gpsWatch()}}
+
+/* ========= Ánimo (tipo Daylio) ========= */
+const CARAS=['','😞','😕','😐','🙂','😄'],CARAS_T=['','Muy mal','Mal','Normal','Bien','Muy bien'];
+function cardAnimo(){
+  const a=S.animo[hoy()];
+  return `<section class="card"><div class="row"><b>¿Cómo te sentís hoy?</b>${a?`<span class="small muted">${CARAS_T[a.v]}</span>`:''}</div>
+  <div class="caras">${[1,2,3,4,5].map(v=>`<button class="${a&&a.v===v?'on':''}" data-act="animo" data-v="${v}" aria-label="${CARAS_T[v]}">${CARAS[v]}</button>`).join('')}</div>
+  ${a?`<button class="item" style="padding:10px 2px 0;border:0" data-act="animoNota"><span class="small muted">${a.nota?'📝 '+esc(a.nota):'+ Agregar una nota: qué pasó hoy'}</span></button>`:''}</section>`;
+}
+function animoPromedio(a,b){const v=Object.entries(S.animo).filter(([f])=>f>=a&&f<=b).map(([,x])=>x.v);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
+/* ========= Foco (tipo Pomodoro / Forest) ========= */
+let PT=null;
+function cardFoco(){
+  const p=S.pomo;
+  if(p){const rest=Math.max(0,p.fin-Date.now());
+    return `<section class="card gps"><div class="row"><b>🎯 Foco: ${esc(p.tarea)}</b><span class="chip ok">● En curso</span></div><div class="gbig" id="pomoT" style="font-size:56px">${durF(rest/1000)}</div><p class="small muted" style="margin:0">Celu boca abajo. Cuando termine te suena${NATIVE?' aunque la app esté cerrada':''}.</p><div class="btns"><button class="ghost" data-act="pomoCancel">Cancelar</button><button class="pri" data-act="pomoFin">Terminé antes</button></div></section>`}
+  const ws=lunes(hoy()),min=S.foco.filter(f=>f.fecha>=ws).reduce((s,f)=>s+f.min,0);
+  return `<section class="card"><div class="row"><b>🎯 Bloque de foco</b><span class="small muted">${min} min esta semana</span></div><input id="pomoTarea" placeholder="¿En qué? Ej: Tranqui" value="${esc(S.config.ultFoco||'Tranqui')}" style="margin-top:10px"><div class="btns"><button class="ghost" data-act="pomoIni" data-m="25">25 min</button><button class="pri" data-act="pomoIni" data-m="50">50 min</button></div></section>`;
+}
+function pomoIni(m){const tarea=($('#pomoTarea')?.value||'Foco').trim()||'Foco';S.config.ultFoco=tarea;S.pomo={ini:Date.now(),fin:Date.now()+m*60e3,min:m,tarea,area:detectarArea(norm(tarea))==='habitos'?'trabajo':detectarArea(norm(tarea))};save();render();pomoTick();toast('¡A concentrarse! '+m+' minutos')}
+function pomoTerminar(completo){const p=S.pomo;if(!p)return;const min=completo?p.min:Math.round((Date.now()-p.ini)/60e3);S.pomo=null;
+  if(min>=5){S.foco.push({id:uid(),fecha:hoy(),min,tarea:p.tarea,area:p.area});toast(`🎯 ${min} min de foco en ${p.tarea}`)}else toast('Bloque cancelado');save();render()}
+function pomoTick(){clearInterval(PT);if(!S.pomo)return;PT=setInterval(()=>{const p=S.pomo;if(!p){clearInterval(PT);return}const rest=p.fin-Date.now();
+  if(rest<=0){clearInterval(PT);pomoTerminar(true);if(!NATIVE||document.visibilityState==='visible'){sonar();anunciar('Terminó tu bloque de foco. Tomate cinco minutos.')}return}
+  const e=$('#pomoT');if(e)e.textContent=durF(rest/1000)},1000)}
+/* ========= Logros y nivel (tipo Habitica / Duolingo) ========= */
+function xpTotal(){
+  let x=0;S.metas.forEach(m=>{x+=m.registros.length*10;if(m.hecho)x+=50});
+  x+=Math.round(S.acts.reduce((s,a)=>s+a.km,0)*10)+S.pesos.length*5+S.foco.length*15+Object.keys(S.animo).length*3+S.sueno.length*3;
+  x+=Object.entries(S.agua).filter(([,n])=>n>=aguaMeta()).length*5+S.movs.length*2+S.notas.length+Object.keys(S.revision).length*20;
+  return x;
+}
+const nivelDe=x=>Math.floor(Math.sqrt(x/40))+1,xpNivel=n=>40*(n-1)**2;
+function racha(fn){let n=0,d=hoy();if(!fn(d))d=addD(d,-1);while(fn(d)){n++;d=addD(d,-1)}return n}
+const LOGROS=[
+ ['paso','👟','Primer paso','Guardá tu primera caminata o carrera',()=>S.acts.length>=1],
+ ['k10','🥉','10 km','Sumá 10 km en total',()=>kmEntre('0000','9999')>=10],
+ ['k50','🥈','50 km','Sumá 50 km en total',()=>kmEntre('0000','9999')>=50],
+ ['k100','🥇','100 km','Sumá 100 km en total',()=>kmEntre('0000','9999')>=100],
+ ['corre','🏃','A correr','Hacé tu primera carrera',()=>S.acts.some(a=>a.tipo==='carrera')],
+ ['k5','🎽','5K','Hacé 5 km de una',()=>S.acts.some(a=>a.km>=5)],
+ ['kilo','⚖️','Primer kilo','Bajá 1 kg desde tu peso inicial',()=>{const p=pesoInfo();return p&&p.dif<=-1}],
+ ['kilo5','🔥','Cinco kilos','Bajá 5 kg desde tu peso inicial',()=>{const p=pesoInfo();return p&&p.dif<=-5}],
+ ['agua7','💧','Bien hidratado','7 días seguidos llegando a tu meta de agua',()=>racha(f=>(S.agua[f]||0)>=aguaMeta())>=7],
+ ['animo7','📔','Diario de 7 días','Registrá cómo te sentís 7 días seguidos',()=>racha(f=>!!S.animo[f])>=7],
+ ['foco10','🎯','Enfocado','Completá 10 bloques de foco',()=>S.foco.length>=10],
+ ['habito4','🔗','Cadena de 4 semanas','Cumplí un hábito 4 semanas seguidas',()=>S.metas.some(m=>m.tipo==='habito'&&!m.archivada&&progresoMeta(m).racha>=4)],
+ ['meta1','🎉','Meta lograda','Lográ tu primera meta',()=>S.metas.some(m=>m.hecho)],
+ ['ahorro1','🐷','Ahorro cumplido','Completá una meta de ahorro',()=>S.ahorros.some(a=>ahorroInfo(a).pct>=1)],
+ ['rev4','🧭','Brújula','Hacé 4 revisiones semanales',()=>Object.keys(S.revision).length>=4],
+ ['sueno7','😴','Descansado','Promedio de 7 días llegando a tus horas de sueño',()=>{const s=suenoInfo();return s&&s.n7>=5&&s.prom>=s.meta}]
+];
+function revisarLogros(){const nuevos=LOGROS.filter(l=>!S.logros[l[0]]&&(()=>{try{return l[4]()}catch(e){return false}})());
+  nuevos.forEach(l=>{S.logros[l[0]]=hoy()});if(nuevos.length){save();const l=nuevos[0];setTimeout(()=>{toast(`🏅 Logro: ${l[2]}`);sonar('arpa')},400)}}
+function cardNivel(){const x=xpTotal(),n=nivelDe(x),a=xpNivel(n),b=xpNivel(n+1);
+  return `<section class="card"><div class="row"><div><div class="muted small">Tu nivel</div><div class="pbig">Nivel ${n}</div></div><div style="text-align:right"><b>${x} XP</b><div class="small muted">faltan ${b-x} para el ${n+1}</div></div></div>${meter((x-a)/(b-a),null)}
+  <p class="small muted" style="margin:6px 0 0">Sumás XP con cada hábito, km, pesaje, bloque de foco, día de agua cumplido y revisión semanal.</p></section>`}
+function cardLogros(){const got=LOGROS.filter(l=>S.logros[l[0]]).length;
+  return `<h2>Logros <span class="small muted" style="font-weight:600">${got} de ${LOGROS.length}</span></h2><section class="card"><div class="medallas">${LOGROS.map(l=>{const ok=S.logros[l[0]];return `<div class="med ${ok?'ok':''}" title="${esc(l[3])}"><span>${l[1]}</span><b>${esc(l[2])}</b><small>${ok?fmtF(ok):esc(l[3])}</small></div>`}).join('')}</div></section>`}
+/* ========= Revisión semanal ========= */
+const RQ=[['bien','¿Qué salió bien esta semana?'],['mal','¿Qué no salió y por qué?'],['cambio','¿Qué cambio para la semana que viene?']];
+function statsSemana(ws){const we=addD(ws,6),hb=S.metas.filter(m=>m.tipo==='habito'&&!m.archivada);
+  const hOk=hb.filter(m=>m.registros.filter(r=>r.fecha>=ws&&r.fecha<=we).length>=(m.vecesSemana||1)).length;
+  const gas=S.movs.filter(m=>m.tipo==='gasto'&&m.fecha>=ws&&m.fecha<=we).reduce((s,m)=>s+m.monto,0);
+  return{km:kmEntre(ws,we),hab:hb.length?`${hOk} de ${hb.length}`:'—',animo:animoPromedio(ws,we),gas,foco:S.foco.filter(f=>f.fecha>=ws&&f.fecha<=we).reduce((s,f)=>s+f.min,0)}}
+function cardRevision(){
+  const t=hoy(),dw=parseD(t).getDay(),ws=dw===1?addD(lunes(t),-7):lunes(t),r=S.revision[ws]||{},st=statsSemana(ws);
+  return `<h2>Revisión de la semana</h2><section class="card"><p class="small muted" style="margin:0 0 8px">Semana del ${fmtF(ws)} al ${fmtF(addD(ws,6))}</p>
+  <div class="cmp" style="margin:0 0 6px"><span>Kilómetros</span><b>${kmF(st.km)} km</b><span>Hábitos cumplidos</span><b>${st.hab}</b><span>Ánimo promedio</span><b>${st.animo?CARAS[Math.round(st.animo)]+' '+fmtN(Math.round(st.animo*10)/10):'—'}</b><span>Minutos de foco</span><b>${st.foco}</b><span>Gastos</span><b>${money(st.gas)}</b></div>
+  ${RQ.map(([k,q])=>`<label for="rv-${k}">${q}</label><textarea id="rv-${k}" data-rv="${k}" data-w="${ws}" rows="2">${esc(r[k]||'')}</textarea>`).join('')}
+  <div class="btns"><button class="pri" data-act="guardarRev" data-w="${ws}">${S.revision[ws]?'Actualizar revisión':'Guardar revisión (+20 XP)'}</button></div></section>`;
+}
+/* ========= Mi plan de 6 meses (precargado) ========= */
+const MI_PLAN=[
+ ['2026-12','salud','Sacar turno para chequeo general'],['2026-12','plata','Listar todas las deudas (a quién, cuánto, cuota)'],['2026-12','familia','Una cena por semana sin celulares'],['2026-12','trabajo','Hablar con 10 monotributistas sobre su mayor dolor (Tranqui)'],['2026-12','trabajo','Definir hora de corte del laburo y respetarla'],
+ ['2027-01','salud','Hacer el chequeo médico'],['2027-01','plata','Ordenar deudas: pagar primero la más chica'],['2027-01','trabajo','Prototipo de Tranqui andando: facturar por WhatsApp'],['2027-01','trabajo','Delegar o automatizar 1 tarea repetitiva'],
+ ['2027-02','plata','Cancelar la primera deuda'],['2027-02','familia','Preparar con Antonella el arranque escolar de los chicos'],['2027-02','trabajo','Piloto gratis de Tranqui con 5 monotributistas'],['2027-02','plata','Calcular mi número de libertad (gastos fijos por mes)'],
+ ['2027-03','familia','Rutina escolar: quién lleva y quién retira'],['2027-03','trabajo','Primeros 10 clientes de Tranqui que pagan'],['2027-03','plata','Fondo de emergencia: 1 mes de gastos'],
+ ['2027-04','trabajo','20 clientes de Tranqui que pagan'],['2027-04','plata','Ahorro: 2 meses de gastos fijos'],['2027-04','familia','Un finde por mes 100% familia'],['2027-04','trabajo','Tranqui cubre el 25% de mis gastos fijos'],
+ ['2027-05','trabajo','35 clientes de Tranqui y cobro automático'],['2027-05','trabajo','Proponer a MISIOTECH pasar a proveedor que factura'],['2027-05','plata','Ahorro: 3 meses de gastos fijos'],
+ ['2027-06','trabajo','Decidir: ¿Tranqui cubre el 50% y tengo 3+ meses de colchón?'],['2027-06','salud','Chequeo de control y comparar con enero'],['2027-06','familia','Preguntarle a Antonella cómo ve los cambios']];
+const MIS_HABITOS=[['Caminar o moverme 30 minutos','salud',4],['Acostarme antes de las 00:00','habitos',5],['Sin celu 30 min antes de dormir','habitos',5],['1 hora para Tranqui','trabajo',5],['Rato sin pantallas con la familia','familia',5],['Anotar los gastos del día','plata',7]];
+function cargarMiPlan(){
+  const ya=new Set(S.metas.map(m=>norm(m.titulo)));let n=0;
+  MIS_HABITOS.forEach(([t,a,v])=>{if(ya.has(norm(t)))return;S.metas.push({id:uid(),titulo:t,area:a,tipo:'habito',vecesSemana:v,objetivo:null,unidad:'',inicio:hoy(),fin:'2027-06-30',registros:[],hecho:false});n++});
+  MI_PLAN.forEach(([ym,a,t])=>{if(ya.has(norm(t)))return;const[y,m]=ym.split('-').map(Number);S.metas.push({id:uid(),titulo:t,area:a,tipo:'hito',vecesSemana:null,objetivo:null,unidad:'',inicio:ym+'-01',fin:iso(new Date(y,m,0)),registros:[],hecho:false});n++});
+  S.plan={inicio:'2026-12-01',fin:'2027-06-30'};S.fit=Object.assign({agua:8,sueno:7,kmSemana:15},S.fit,{agua:S.fit.agua||8,sueno:S.fit.sueno||7,kmSemana:S.fit.kmSemana||15});
+  save();closeSheet();render(true);toast(n?`Cargué ${n} metas y hábitos de tu plan`:'Tu plan ya estaba cargado');
+}
+/* ========= Android: notificaciones, voz, copias, botón atrás ========= */
+let RPT=null;
+function reprogramar(){if(!NATIVE)return;clearTimeout(RPT);RPT=setTimeout(programarNativo,1200)}
+const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%800000+1000};
+async function programarNativo(){
+  const LN=P('LocalNotifications');if(!LN)return;
+  try{
+    try{await LN.createChannel({id:'rumbo',name:'Recordatorios de Rumbo',importance:4,vibration:true})}catch(e){}
+    const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    if(!S.config.notifs)return;
+    const L=[],now=Date.now(),t=hoy();
+    for(let i=0;i<45&&L.length<55;i++){const f=addD(t,i);for(const e of eventosDe(f)){if(e.aviso==null||e.aviso<0)continue;const[h,mi]=(e.hora||'09:00').split(':').map(Number),w=parseD(f);w.setHours(h,mi,0,0);const at=w.getTime()-e.aviso*60e3;
+      if(at>now+3000)L.push({id:hid(e.id+'@'+f),title:e.titulo,body:(e.hora?(e.aviso>0?'En '+avisoTxt(e.aviso).replace(' antes','')+' · ':'')+e.hora:'Hoy')+(e.nota?' · '+e.nota:''),schedule:{at:new Date(at),allowWhileIdle:true},channelId:'rumbo',smallIcon:'ic_stat_rumbo'})}}
+    if(S.config.avisoHabitos){const[h,mi]=S.config.avisoHabitos.split(':').map(Number);L.push({id:900001,title:'Hábitos de hoy',body:'Fijate qué te falta tildar hoy en Rumbo.',schedule:{on:{hour:h,minute:mi},allowWhileIdle:true},channelId:'rumbo',smallIcon:'ic_stat_rumbo'})}
+    if(S.config.avisoAgua)[10,12,14,16,18,20].forEach((h,i)=>L.push({id:900010+i,title:'💧 Tomá agua',body:'Un vaso ahora. Tocá para sumarlo en Rumbo.',schedule:{on:{hour:h,minute:0},allowWhileIdle:true},channelId:'rumbo',smallIcon:'ic_stat_rumbo'}));
+    if(S.pomo&&S.pomo.fin>now)L.push({id:900100,title:'🎯 Terminó tu bloque de foco',body:S.pomo.tarea+' · tomate 5 minutos',schedule:{at:new Date(S.pomo.fin),allowWhileIdle:true},channelId:'rumbo',smallIcon:'ic_stat_rumbo'});
+    if(L.length)await LN.schedule({notifications:L});
+  }catch(e){console.log('notif',e)}
+}
+async function pedirNotifNativo(){const LN=P('LocalNotifications');try{const r=await LN.requestPermissions();S.config.notifs=r.display==='granted';save();toast(S.config.notifs?'Avisos activados':'No se activaron los avisos');sonar();programarNativo()}catch(e){toast('No se pudieron activar')}if(!$('#sheet').classList.contains('hidden')&&$('#cSon'))formConfig();render()}
+async function exportarNativo(){
+  try{const FS=P('Filesystem'),SH=P('Share'),name='rumbo-copia-'+hoy()+'.json';
+    const r=await FS.writeFile({path:name,data:JSON.stringify(S,null,1),directory:'CACHE',encoding:'utf8'});
+    await SH.share({title:'Copia de Rumbo',text:'Copia de seguridad de Rumbo del '+fmtF(hoy()),files:[r.uri],dialogTitle:'Guardá la copia (Drive, WhatsApp, mail…)'});
+  }catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast('No se pudo compartir la copia')}
+}
+let NREC=false;
+async function escucharNativo(){
+  const SRp=P('SpeechRecognition'),st=t=>{const s=$('#vozEstado');if(s)s.textContent=t};
+  try{
+    const pm=await SRp.requestPermissions();if(pm.speechRecognition!=='granted'){st('Sin permiso de micrófono. Escribilo.');return}
+    await SRp.removeAllListeners();let txt='';
+    await SRp.addListener('partialResults',d=>{const m=(d.matches||[])[0];if(m){txt=m;const ta=$('#vozTxt');if(ta)ta.value=m}});
+    await SRp.addListener('listeningState',d=>{if(d.status==='started'){NREC=true;$('#micBig')?.classList.add('live');st('Escuchando…')}else{NREC=false;$('#micBig')?.classList.remove('live');const ta=$('#vozTxt');if(ta&&ta.value.trim()){st('Revisá y guardá.');mostrar()}else st('No escuché nada. Tocá el micrófono de nuevo.')}});
+    await SRp.start({language:'es-AR',maxResults:1,partialResults:true,popup:false});
+  }catch(e){NREC=false;$('#micBig')?.classList.remove('live');st('No te entendí bien, probá de nuevo o escribilo.')}
+}
+if(NATIVE){
+  const App=P('App');
+  try{App.addListener('backButton',()=>{if(!$('#sheet').classList.contains('hidden'))closeSheet();else if(tab!=='hoy'){tab='hoy';render(true)}else App.minimizeApp()})}catch(e){}
+  try{P('LocalNotifications').addListener('localNotificationActionPerformed',a=>{const id=a.notification&&a.notification.id;if(id>=900010&&id<900020){tab='hoy';render(true)}})}catch(e){}
+  setTimeout(programarNativo,2500);
+}
+if(S.pomo)pomoTick();
 aplicarTema();render(true);
 actualizarExternos();setInterval(actualizarExternos,5*60e3);
 setTimeout(revisarAvisos,1500);setInterval(revisarAvisos,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){revisarAvisos();actualizarExternos()}});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>

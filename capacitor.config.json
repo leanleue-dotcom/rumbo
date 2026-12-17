@@ -1,0 +1,9 @@
+{
+  "appId": "com.leanleue.rumbo",
+  "appName": "Rumbo",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true, "backgroundColor": "#0b0d12" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_rumbo", "iconColor": "#5b5ef4" }
+  }
+}

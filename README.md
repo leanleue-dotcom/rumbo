@@ -1,14 +1,21 @@
 # Rumbo
 
-Agenda personal con voz: metas, hábitos y ahorro. Es una PWA de un solo archivo.
+Agenda personal con voz: metas, hábitos, plata, físico (peso, GPS, agua, sueño), ánimo, foco y logros.
+Un mismo `index.html` sirve para la web (GitHub Pages) y para la **app Android**.
 
-## Subirla a GitHub Pages (igual que Poceada Loca)
-1. Creá un repo nuevo, por ejemplo `rumbo`.
-2. Subí todos los archivos de esta carpeta a la raíz del repo.
-3. Andá a Settings → Pages → Source: rama `main`, carpeta `/ (root)` → Save.
-4. Abrí `https://<tu-usuario>.github.io/rumbo/` en Chrome del celular → menú ⋮ → **Instalar app** (o “Agregar a pantalla principal”).
-5. La primera vez que toques el micrófono, aceptá el permiso.
+## App Android (mide con el celu bloqueado)
+Cada vez que subís cambios a `main`, GitHub arma el APK solo (pestaña **Actions → App Android**) y lo publica en **Releases → Rumbo para Android**.
+1. En el celu abrí `https://github.com/leanleue-dotcom/rumbo/releases` y bajá **Rumbo.apk**.
+2. Abrilo. Si Android avisa, permití “instalar apps de esta fuente” para Chrome o Archivos.
+3. Al actualizar, bajás el APK nuevo y lo instalás encima: tus datos quedan.
+4. La primera vez aceptá ubicación (“Permitir siempre” o “mientras se usa”), micrófono y notificaciones.
 
-## Para tener en cuenta
-- Los datos quedan **solo en ese celular** (en el navegador). Exportá una copia desde ⋯ → *Exportar copia de seguridad* cada tanto.
-- El reconocimiento de voz anda mejor en Chrome para Android. En iPhone, si no anda, usá el micrófono del teclado en el campo de texto.
+## Web (GitHub Pages)
+Settings → Pages → rama `main`, carpeta `/ (root)`. Se abre en `https://leanleue-dotcom.github.io/rumbo/`.
+
+## Datos
+- Se guardan en el celu (clave `rumbo.v1`). Web y app Android tienen datos separados.
+- ⋯ → Exportar copia de seguridad (en Android se comparte a Drive, WhatsApp o mail) e Importar.
+
+## Firma del APK
+`keystore/rumbo.p12` firma la app para que se pueda actualizar encima. Para usar una clave privada propia: cargá los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` en Settings → Secrets → Actions (alias `rumbo`).

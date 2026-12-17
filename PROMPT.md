@@ -28,6 +28,24 @@ Una agenda electrónica propia para cumplir un plan personal de 6 meses (1 dic 2
 - Voz: “Recordame mañana a las 9 llamar al banco”, “Turno con el dentista el jueves a las 17”, “Agendame todos los lunes a las 8 gimnasio”, “Pagar la luz el 20”.
 - Clima: Open-Meteo (sin clave), actual + 3 días, ciudad configurable o GPS. Dólar: dolarapi.com (oficial, blue, tarjeta). Caché en `localStorage` (`rumbo.ext`).
 
+## Físico (v3)
+- Pestaña **Físico**: peso actual, cambio en kg y en % desde el peso inicial, cambio de los últimos 7 días, meta de peso con % logrado, IMC (si hay altura) y gráfico.
+- GPS para caminar o correr: `watchPosition` con alta precisión, descarta lecturas con precisión > 35 m, saltos < 4 m y velocidades imposibles; pausa/seguir, Wake Lock para que no se apague la pantalla; la sesión en curso se guarda en `S.gps` y se retoma si la app se recarga.
+- Km de hoy, semana, mes y total; barras de los últimos 7 días; historial con recorrido dibujado, ritmo y calorías aproximadas.
+- Al guardar una actividad se marca el hábito que tenga “caminar”/“correr” en el título, o se suma a una meta numérica en km.
+- Datos nuevos: `pesos[]` `{id, fecha, kg}`, `acts[]` `{id, fecha, tipo:'caminata'|'carrera', km, seg, ini, gps, pts}`, `fit` `{meta, inicial, altura}`, `gps` (sesión en curso).
+- Voz: “Peso 92 kilos”, “Ayer pesé 93,5”, “Caminé 4 km en 45 minutos”, “Corrí 5 kilómetros en una hora”.
+- Voz por fechas: todo lo que se dicta se guarda con fecha (“ayer”, “anteayer”, “el lunes”, “el 15”, “hace 3 días”, “el 20 de diciembre”; eventos y notas a futuro con “mañana”, “el viernes”…). Antes de guardar se muestra la fecha y se puede cambiar. En la Agenda, cada día muestra “Lo que anotaste ese día”.
+
+## v4: app Android y más funciones
+- Android con **Capacitor 9** (`capacitor.config.json`, `scripts/`, `android-res/`, workflow `.github/workflows/android.yml` que compila y publica el APK en Releases). El `index.html` detecta `NATIVE` y usa plugins: BackgroundGeolocation (GPS con pantalla bloqueada), SpeechRecognition (voz), TextToSpeech (aviso por voz cada km), LocalNotifications (avisos aunque la app esté cerrada), Filesystem + Share (copia), App (botón atrás).
+- Físico: splits por km, voz cada km, récords, meta semanal de km, mapa OpenStreetMap con Leaflet (`vendor/leaflet`), agua (vasos por día) y sueño (horas, promedio 7 días).
+- Hoy: ánimo del día (5 caras + nota), agua, bloque de foco 25/50 min, aviso de revisión semanal los domingos y lunes; “Metas de este mes”.
+- Progreso: nivel y XP, logros (16 medallas), ánimo de 2 semanas, revisión semanal con resumen automático.
+- Menú: “Cargar mi plan de 6 meses” (hábitos + hitos por mes de dic 2026 a jun 2027).
+- Datos nuevos: `agua{fecha:n}`, `sueno[]`, `animo{fecha:{v,nota}}`, `foco[]`, `pomo`, `logros{}`, `revision{lunes:{bien,mal,cambio}}`; `fit` suma `kmSemana`, `agua`, `sueno`; `acts[].splits`.
+- Voz nueva: “Tomé 2 vasos de agua”, “Dormí 7 horas”, “Me siento bien”.
+
 ## Modelo de datos
 - `metas[]`: `{id, titulo, area, tipo: 'habito'|'numero'|'hito', vecesSemana, objetivo, unidad, inicio, fin, registros:[{id, fecha, valor?, nota?}], hecho, archivada}`
 - `ahorros[]`: `{id, nombre, objetivo, inicio, fin}`
