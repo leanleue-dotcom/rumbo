@@ -350,7 +350,7 @@ function render(scroll){
   $('#view').innerHTML=({hoy:vHoy,agenda:vAgenda,metas:vMetas,fisico:vFisico,plata:vPlata,progreso:vProgreso})[tab]();
   roPeso.disconnect();const pf=$('#pesoChart');if(pf){roPeso.observe(pf);dibujarPeso()}
   if(scroll)window.scrollTo(0,0);
-  if(tab==='fisico'){mapaVivo();mapaRutas()}
+  if(tab==='fisico'){mapaVivo();mapaRutas();roRitmo.disconnect();const rc=$('#ritmoChart');if(rc){roRitmo.observe(rc);dibujarRitmo()}}
   revisarLogros();
 }
 function openSheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.remove('hidden')}
@@ -628,6 +628,7 @@ document.addEventListener('click',e=>{
     case'miPlan':cargarMiPlan();break;
     case'mapCapa':case'mapSeguir':case'mapCentrar':case'mapFull':mapaAccion(a);break;
     case'mapaYo':mapaYo();break;
+    case'ritmoTipo':RTIPO=b.dataset.t;render();break;
     case'gpsIni':gpsIni(b.dataset.t);break;
     case'gpsPausa':gpsPausa();break;
     case'gpsFin':gpsFin();break;
@@ -958,7 +959,7 @@ function vFisico(){
     h+=`<section class="card gps"><div class="row"><b>${TIPOS[g.tipo]} en curso</b><span class="chip ${run?'ok':'camino'}">${run?'● Grabando':'❚❚ En pausa'}</span></div>
     <div class="gbig"><span data-g="km">${kmF(g.km)}</span><small>km</small></div>
     <div class="g3"><div><span class="k">Tiempo</span><b data-g="t">${durF(gpsSeg()/1000)}</b></div><div><span class="k">Ritmo medio</span><b data-g="r">${ritmoF(gpsSeg()/1000,g.km)}</b></div><div><span class="k">Ritmo actual</span><b data-g="ra">${ra?durF(ra)+' /km':'—'}</b></div><div><span class="k">Desnivel</span><b data-g="d">${g.subida?'+'+Math.round(g.subida)+' m':'—'}</b></div><div><span class="k">GPS</span><b data-g="a">${g.acc?'±'+g.acc+' m':'buscando…'}</b></div><div><span class="k">Kcal aprox.</span><b data-g="kc">${kcal({km:g.km,tipo:g.tipo})}</b></div></div>
-    <div id="gSp" class="small muted" style="margin-top:8px">${(g.splits||[]).map((s,i)=>`Km ${i+1}: <b>${durF(s)}</b>`).join(' · ')}</div>
+    <div class="small muted" style="margin-top:8px">📍 Estás a <b data-g="dist">—</b> de donde saliste</div><div id="gSp" class="small muted" style="margin-top:4px">${(g.splits||[]).map((s,i)=>`Km ${i+1}: <b>${durF(s)}</b>`).join(' · ')}</div>
     ${window.L?`<div class="mwrap ${LFULL?'full':''}" id="gWrap"><div id="gMapL" class="mapa"></div>${mbtns(`<button data-act="mapFull" title="Pantalla completa">${LFULL?'✕':'⛶'}</button><button data-act="mapSeguir" class="${LSEG?'on':''}" title="Seguirme">🧭</button><button data-act="mapCentrar" title="Centrar">◎</button>`)}<div class="mstat"><span><b data-g="km">${kmF(g.km)}</b> km</span><span><b data-g="t">${durF(gpsSeg()/1000)}</b></span><span><b data-g="ra">—</b></span></div></div>`:`<div id="gMap">${rutaSVG(g.pts,140)}</div>`}
     <div class="btns"><button class="ghost" data-act="gpsPausa">${run?'Pausar':'Seguir'}</button><button class="pri" data-act="gpsFin">Terminar y guardar</button></div>
     <p class="small muted" style="margin:10px 2px 0">${NATIVE?'Podés bloquear el celu: Rumbo sigue midiendo y te avisa por voz cada kilómetro.':'En la versión web dejá Rumbo abierta con la pantalla prendida. La app de Android mide con el celu bloqueado.'}</p></section>`;
@@ -969,6 +970,7 @@ function vFisico(){
   <div class="bars" style="height:110px;margin-top:14px">${k7.map((k,i)=>`<div class="g"><i style="height:${k/mx*100}%;max-width:28px;background:linear-gradient(var(--acc),var(--acc2))" title="${fmtF(dias7[i])}: ${kmF(k)} km"></i></div>`).join('')}</div><div class="xl">${dias7.map(f=>`<span>${f===t?'Hoy':cap(DIAS[parseD(f).getDay()].slice(0,2))}</span>`).join('')}</div></section>`;
   const R=records();
   if(R)h+=`<h2>Tus récords</h2><section class="card cmp" style="margin-top:0;font-size:14px"><span>🏁 Más larga</span><b>${kmF(R.largo.km)} km · ${fmtF(R.largo.fecha)}</b>${R.rapido?`<span>⚡ Mejor ritmo (1 km o más)</span><b>${ritmoF(R.rapido.seg,R.rapido.km)}</b>`:''}${R.split?`<span>⏱️ Kilómetro más rápido</span><b>${durF(R.split.s)}</b>`:''}${R.semana?`<span>📅 Mejor semana</span><b>${kmF(R.semana.km)} km</b>`:''}</section>`;
+  h+=htmlRitmo();
   h+=`<h2>Peso <button data-act="nuevoPeso">+ Pesarme</button></h2>`;
   if(!pi)h+=empty('Cargá tu peso de hoy con <b>“+ Pesarme”</b> o decí: <b>“Peso 92 kilos”</b>. Después te muestro cuánto bajás o subís, en kilos y en porcentaje.');
   else{const col=v=>{const b=pi.bien(v);return b==null?'var(--tx)':b?'var(--ok)':'var(--bad)'};
@@ -983,7 +985,7 @@ function vFisico(){
   h+=`<div class="btn-row"><button class="btn" data-act="cfgPeso">Mis metas físicas</button></div>`;
   const acts=S.acts.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ini||0)-(a.ini||0));
   if(window.L&&S.acts.some(a=>a.pts&&a.pts.length>1))h+=`<h2>Mapa de tus recorridos</h2><div class="mwrap"><div id="rMap" class="mapa" style="height:280px"></div>${mbtns()}</div><p class="small muted" style="margin:6px 2px 0">Azul: caminatas · naranja: carreras. Tocá un recorrido para verlo.</p>`;
-  h+=`<h2>Actividades</h2>`+(acts.length?`<section class="card list">${acts.slice(0,30).map(a=>`<button class="item" data-act="verAct" data-id="${a.id}"><div class="row"><span class="grow"><span class="t">${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]} · ${kmF(a.km)} km</span><span class="small muted">${fmtF(a.fecha)} · ${durF(a.seg)} · ${ritmoF(a.seg,a.km)}${a.gps?' · GPS':''}</span></span><span class="small muted">${kcal(a)} kcal</span></div></button>`).join('')}</section>`:empty('Todavía no hay actividades. Tocá <b>Caminar</b> o <b>Correr</b>, o decí: <b>“Caminé 4 km en 45 minutos”</b>.'));
+  h+=`<h2>Actividades</h2>`+(acts.length?`<section class="card list">${acts.slice(0,30).map(a=>`<button class="item" data-act="verAct" data-id="${a.id}"><div class="row"><span class="grow"><span class="t">${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]} · ${kmF(a.km)} km</span><span class="small muted">${fmtF(a.fecha)} · ${durF(a.seg)} · ${ritmoF(a.seg,a.km)}${a.gps?' · GPS':''}${(()=>{const iv=idaVuelta(a);return iv?` · ida ${durF(iv.tI)} / vuelta ${durF(iv.tV)}`:''})()}</span></span><span class="small muted">${kcal(a)} kcal</span></div></button>`).join('')}</section>`:empty('Todavía no hay actividades. Tocá <b>Caminar</b> o <b>Correr</b>, o decí: <b>“Caminé 4 km en 45 minutos”</b>.'));
   return h;
 }
 function dibujarPeso(){
@@ -1055,6 +1057,55 @@ function mapaAccion(a){
 }
 function ritmoActual(){const g=S.gps;if(!g||!g.rec||g.rec.length<2)return null;const z=g.rec[g.rec.length-1];for(let i=g.rec.length-2;i>=0;i--){const a=g.rec[i],dk=z[1]-a[1];if(dk>=0.15)return (z[0]-a[0])/1000/dk}return null}
 
+
+/* ========= Ida y vuelta, rutas repetidas y mejora del ritmo ========= */
+const P2=p=>({lat:p[0],lon:p[1]});
+function idaVuelta(a){
+  const p=a.pts;if(!p||p.length<6||p[p.length-1][2]==null||!a.seg)return null;
+  let k=0,mx=0;p.forEach((q,i)=>{const d=hav(P2(p[0]),P2(q));if(d>mx){mx=d;k=i}});
+  const fin=hav(P2(p[0]),P2(p[p.length-1]));if(mx<200||fin>mx*0.35||k<2||k>p.length-3)return null;
+  const cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+hav(P2(p[i-1]),P2(p[i])));const f=cum[cum.length-1]?a.km/(cum[cum.length-1]/1000):1;
+  const kmI=cum[k]/1000*f,tI=p[k][2],kmV=a.km-kmI,tV=Math.max(0,a.seg-tI);
+  return{kmI,tI,kmV,tV,punto:p[k],lejos:mx};
+}
+function mismaRuta(a){const A=idaVuelta(a);if(!A)return[];
+  return S.acts.filter(b=>b.id!==a.id&&b.tipo===a.tipo&&b.pts&&b.pts.length>5).map(b=>[b,idaVuelta(b)]).filter(([b,B])=>B&&hav(P2(a.pts[0]),P2(b.pts[0]))<150&&hav(P2(A.punto),P2(B.punto))<220).map(([b,B])=>({a:b,iv:B})).sort((x,y)=>x.a.fecha.localeCompare(y.a.fecha));
+}
+function htmlIdaVuelta(a){
+  const iv=idaVuelta(a);if(!iv)return'';const rI=iv.tI/iv.kmI,rV=iv.tV/iv.kmV,df=rV-rI;
+  let h=`<h2>Ida y vuelta</h2><section class="card" style="box-shadow:none;background:var(--bg)"><div class="tiles"><div class="tile"><div class="k">➡️ Ida · ${kmF(iv.kmI)} km</div><div class="v">${durF(iv.tI)}</div><div class="small muted">${ritmoF(iv.tI,iv.kmI)}</div></div><div class="tile"><div class="k">⬅️ Vuelta · ${kmF(iv.kmV)} km</div><div class="v">${durF(iv.tV)}</div><div class="small muted">${ritmoF(iv.tV,iv.kmV)}</div></div></div>
+  <p class="small" style="margin:10px 2px 0;color:${Math.abs(df)<5?'var(--tx2)':df<0?'var(--ok)':'var(--bad)'}">${Math.abs(df)<5?'Ida y vuelta al mismo ritmo.':df<0?`Volviste ${durF(-df)} por km más rápido que a la ida.`:`A la vuelta fuiste ${durF(df)} por km más lento.`} Punto más lejano: ${iv.lejos<1000?Math.round(iv.lejos)+' m':kmF(iv.lejos/1000)+' km'} de la salida.</p></section>`;
+  const M=mismaRuta(a);
+  if(M.length){const todos=M.concat([{a,iv}]).sort((x,y)=>x.a.fecha.localeCompare(y.a.fecha)||(x.a.ini||0)-(y.a.ini||0)),mejor=todos.reduce((b,x)=>x.a.seg<b.a.seg?x:b),prev=todos[todos.indexOf(todos.find(x=>x.a.id===a.id))-1];
+    h+=`<h2>Este mismo recorrido</h2><section class="card list" style="box-shadow:none;background:var(--bg)"><div class="item small muted">Lo hiciste ${todos.length} veces · mejor tiempo ${durF(mejor.a.seg)} (${fmtF(mejor.a.fecha)})${prev?` · contra la vez anterior: <b style="color:${a.seg<=prev.a.seg?'var(--ok)':'var(--bad)'}">${a.seg<=prev.a.seg?'−':'+'}${durF(Math.abs(a.seg-prev.a.seg))}</b>`:''}</div>
+    ${todos.slice().reverse().slice(0,8).map(x=>`<div class="item row small"><span class="grow">${fmtF(x.a.fecha)}${x.a.id===a.id?' · esta':''}</span><span class="muted" style="min-width:110px">ida ${durF(x.iv.tI)} · vuelta ${durF(x.iv.tV)}</span><b style="min-width:62px;text-align:right;color:${x===mejor?'var(--ok)':'inherit'}">${durF(x.a.seg)}${x===mejor?' 🏆':''}</b></div>`).join('')}</section>`}
+  return h;
+}
+let RTIPO=null;
+function ritmoSerie(tipo){return S.acts.filter(a=>a.tipo===tipo&&a.km>=0.5&&a.seg>0).sort((x,y)=>x.fecha.localeCompare(y.fecha)||(x.ini||0)-(y.ini||0)).map(a=>({f:a.fecha,r:a.seg/a.km,a}))}
+function htmlRitmo(){
+  const n={caminata:ritmoSerie('caminata').length,carrera:ritmoSerie('carrera').length};if(n.caminata+n.carrera<2)return'';
+  const tipo=RTIPO&&n[RTIPO]>=1?RTIPO:(n.caminata>=n.carrera?'caminata':'carrera'),sr=ritmoSerie(tipo);
+  let txt='Con 2 actividades o más de este tipo te muestro si mejorás.';
+  if(sr.length>=2){const k=Math.min(3,Math.floor(sr.length/2)),ini=sr.slice(0,k).reduce((s,x)=>s+x.r,0)/k,fin=sr.slice(-k).reduce((s,x)=>s+x.r,0)/k,d=ini-fin,p=d/ini*100;
+    txt=Math.abs(d)<3?'Tu ritmo se mantiene parejo.':d>0?`<b style="color:var(--ok)">Mejoraste ${durF(d)} por km</b> (${fmtN(Math.round(p))}% más rápido) desde que empezaste.`:`<b style="color:var(--bad)">Vas ${durF(-d)} por km más lento</b> que al principio. ¡A no aflojar!`;
+    const mej=sr.reduce((b,x)=>x.r<b.r?x:b);txt+=` Mejor ritmo: ${durF(mej.r)} /km (${fmtF(mej.f)}).`}
+  return `<h2>Mejora del ritmo</h2><section class="card"><div class="row" style="gap:8px">${['caminata','carrera'].filter(t=>n[t]).map(t=>`<button class="chip ${t===tipo?'ok':''}" style="border:0" data-act="ritmoTipo" data-t="${t}">${t==='carrera'?'🏃 Carreras':'🚶 Caminatas'} (${n[t]})</button>`).join('')}</div>
+  <div class="fig" style="height:180px"><svg id="ritmoChart" data-t="${tipo}"></svg></div><p class="small" style="margin:6px 0 0">${txt}</p><p class="small muted" style="margin:4px 0 0">Más arriba es más rápido. Cuenta actividades de 0,5 km o más.</p></section>`;
+}
+function dibujarRitmo(){
+  const s=$('#ritmoChart');if(!s)return;const sr=ritmoSerie(s.dataset.t).slice(-25);if(!sr.length)return;
+  const W=s.clientWidth||320,H=s.clientHeight||170,vs=sr.map(x=>x.r);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<30){lo-=15;hi+=15}const pd=(hi-lo)*.12;lo-=pd;hi+=pd;
+  const x=i=>sr.length<2?W/2:16+(W-32)*i/(sr.length-1),y=v=>12+(H-34)*(v-lo)/(hi-lo);
+  let g=`<polyline points="${sr.map((p,i)=>x(i)+','+y(p.r)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
+  if(sr.length>=3){const n=sr.length,mx=(n-1)/2,my=vs.slice(-25).reduce((a,b)=>a+b,0)/n;let num=0,den=0;sr.forEach((p,i)=>{num+=(i-mx)*(p.r-my);den+=(i-mx)**2});const m=den?num/den:0,b=my-m*mx;
+    g=`<line x1="${x(0)}" y1="${y(b)}" x2="${x(n-1)}" y2="${y(b+m*(n-1))}" stroke="${m<0?'var(--ok)':'var(--bad)'}" stroke-width="2" stroke-dasharray="6 5"/>`+g}
+  g+=sr.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.r)}" r="4.5" fill="var(--card)" stroke="var(--acc)" stroke-width="2.5"><title>${fmtF(p.f)}: ${durF(p.r)} /km</title></circle>`).join('');
+  g+=`<text x="16" y="${H-6}" font-size="12" fill="var(--tx2)">${fmtF(sr[0].f)}</text><text x="${W-16}" y="${H-6}" font-size="12" fill="var(--tx2)" text-anchor="end">${fmtF(sr[sr.length-1].f)}</text><text x="${W-4}" y="${y(Math.min(...vs))-8}" font-size="12" fill="var(--tx2)" text-anchor="end">${durF(Math.min(...vs))}</text>`;
+  s.innerHTML=g;
+}
+const roRitmo=new ResizeObserver(()=>dibujarRitmo());
+
 /* GPS: en Android usa el plugin de segundo plano; en la web, watchPosition */
 let WID=null,WL=null,GT=null,BGW=null;
 const gpsSeg=()=>{const g=S.gps;return g?g.acum+(g.desde?Date.now()-g.desde:0):0};
@@ -1089,19 +1140,19 @@ function gpsPos(p){
     if(d<4){gpsTick(true);return}
     if(dt>0&&d/dt>vmax){g.last=pt;gpsTick(true);return}
     g.km+=d/1000;
-    const lp=g.pts[g.pts.length-1];if(!lp||hav({lat:lp[0],lon:lp[1]},pt)>12){g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);if(g.pts.length>2500)g.pts=g.pts.filter((_,i)=>i%2===0)}
+    const lp=g.pts[g.pts.length-1];if(!lp||hav({lat:lp[0],lon:lp[1]},pt)>12){g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5),Math.round(gpsSeg()/1000)]);if(g.pts.length>2500)g.pts=g.pts.filter((_,i)=>i%2===0)}
     g.rec=g.rec||[];g.rec.push([gpsSeg(),g.km]);if(g.rec.length>90)g.rec.shift();
     g.splits=g.splits||[];g.kmPts=g.kmPts||[];const n=Math.floor(g.km);
     if(n>g.splits.length){const tot=gpsSeg()/1000,prev=g.splits.reduce((a,x)=>a+x,0),sp=Math.round(tot-prev);g.splits.push(sp);g.kmPts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);save();
       anunciar(`Kilómetro ${n}. Tiempo total ${durTxt(tot)}. Este kilómetro en ${durTxt(sp)}.`)}
-  }else if(!g.pts.length)g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);
+  }else if(!g.pts.length)g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5),Math.round(gpsSeg()/1000)]);
   g.last=pt;if(Date.now()-(g._sv||0)>8000){g._sv=Date.now();save()}
   gpsTick(true);
 }
 function gpsTick(mapa){
   const g=S.gps;if(!g||tab!=='fisico')return;const s=gpsSeg()/1000,ra=ritmoActual();
   const set=(k,v)=>document.querySelectorAll('[data-g="'+k+'"]').forEach(e=>e.textContent=v);
-  set('km',kmF(g.km));set('t',durF(s));set('r',ritmoF(s,g.km));set('ra',ra?durF(ra)+' /km':'—');set('a',g.acc?'±'+g.acc+' m':'buscando…');set('d',g.subida?'+'+Math.round(g.subida)+' m':'—');set('kc',kcal({km:g.km,tipo:g.tipo}));
+  set('km',kmF(g.km));set('t',durF(s));set('r',ritmoF(s,g.km));set('ra',ra?durF(ra)+' /km':'—');set('a',g.acc?'±'+g.acc+' m':'buscando…');set('d',g.subida?'+'+Math.round(g.subida)+' m':'—');set('kc',kcal({km:g.km,tipo:g.tipo}));if(g.pts.length&&g.cur){const d=hav({lat:g.pts[0][0],lon:g.pts[0][1]},{lat:g.cur[0],lon:g.cur[1]});set('dist',d<1000?Math.round(d)+' m':kmF(d/1000)+' km')}
   if(mapa){if(vivo(LV))mapaVivoUpd();else{const m=$('#gMap');if(m)m.innerHTML=rutaSVG(g.pts,140)}const sp=$('#gSp');if(sp)sp.innerHTML=(g.splits||[]).map((x,i)=>`Km ${i+1}: <b>${durF(x)}</b>`).join(' · ')}
 }
 function gpsPausa(){const g=S.gps;if(!g)return;if(g.desde){g.acum+=Date.now()-g.desde;g.desde=null;anunciar('Pausa')}else{g.desde=Date.now();g.last=null;wake();anunciar('Seguimos')}save();render()}
@@ -1128,14 +1179,16 @@ function verAct(a){
   if(!a)return;const sp=a.splits||[],okS=sp.filter(x=>x>=90),best=okS.length?Math.min(...okS):null,usaMapa=window.L&&a.pts&&a.pts.length>1;
   openSheet(`<h3>${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]}</h3><p class="muted" style="margin-top:-6px">${cap(DIAS[parseD(a.fecha).getDay()])} ${fmtF(a.fecha)}${a.ini?' · '+hhmm(a.ini):''}</p>
   <div class="tiles"><div class="tile"><div class="k">Distancia</div><div class="v">${kmF(a.km)} km</div></div><div class="tile"><div class="k">Tiempo</div><div class="v">${durF(a.seg)}</div></div><div class="tile"><div class="k">Ritmo</div><div class="v">${ritmoF(a.seg,a.km)}</div></div><div class="tile"><div class="k">${a.subida?'Desnivel':'Calorías aprox.'}</div><div class="v">${a.subida?'+'+Math.round(a.subida)+' m':kcal(a)}</div></div></div>
-  ${usaMapa?`<div class="mwrap"><div id="mapa" class="mapa" style="height:260px"></div>${mbtns()}</div><p class="small muted" style="margin:6px 2px 0">🟢 salida · 🟠 llegada${(a.kmPts||[]).length?' · números: cada kilómetro':''}</p>`:rutaSVG(a.pts,170)}
+  ${usaMapa?`<div class="mwrap"><div id="mapa" class="mapa" style="height:260px"></div>${mbtns()}</div><p class="small muted" style="margin:6px 2px 0">🟢 salida · 🟠 llegada${idaVuelta(a)?' · 🟣 punto de vuelta':''}${(a.kmPts||[]).length?' · números: cada kilómetro':''}</p>`:rutaSVG(a.pts,170)}
   ${sp.length?`<h2>Por kilómetro</h2><div class="card list" style="box-shadow:none;background:var(--bg)">${sp.map((s,i)=>`<div class="item row small"><span class="grow">Km ${i+1}</span><span class="spb"><i style="width:${best&&s>0?Math.min(100,Math.round(best/s*100)):0}%"></i></span><b style="min-width:84px;text-align:right;color:${s===best&&sp.length>1?'var(--ok)':'inherit'}">${durF(s)} /km${s===best&&sp.length>1?' ⚡':''}</b></div>`).join('')}</div>`:''}
+  ${htmlIdaVuelta(a)}
   <p class="small muted">${a.subida?kcal(a)+' kcal aprox. · ':''}Las calorías son una estimación según tu peso.</p>
   <div class="btns"><button class="ghost" data-act="editarAct" data-id="${a.id}">Editar</button><button class="danger" data-act="borrarAct" data-id="${a.id}">Borrar</button></div>`);
   if(usaMapa){setTimeout(()=>{try{if(MAPA){MAPA.remove();MAPA=null}MAPA=tiles(L.map('mapa',{zoomControl:false,attributionControl:true}));
     const pl=L.polyline(a.pts,{color:a.tipo==='carrera'?'#f47230':'#5b5ef4',weight:6,opacity:.9}).addTo(MAPA);
     L.circleMarker(a.pts[0],{radius:8,color:'#fff',weight:3,fillColor:'#00b894',fillOpacity:1}).addTo(MAPA).bindTooltip('Salida');L.circleMarker(a.pts[a.pts.length-1],{radius:8,color:'#fff',weight:3,fillColor:'#f47230',fillOpacity:1}).addTo(MAPA).bindTooltip('Llegada');
     (a.kmPts||[]).forEach((p,i)=>L.marker(p,{icon:kmIcon(i+1)}).addTo(MAPA).bindTooltip('Km '+(i+1)+(sp[i]?' · '+durF(sp[i]):'')));
+    {const iv=idaVuelta(a);if(iv)L.circleMarker(iv.punto,{radius:8,color:'#fff',weight:3,fillColor:'#a55eea',fillOpacity:1}).addTo(MAPA).bindTooltip('Punto de vuelta · ida '+durF(iv.tI))}
     MAPA.fitBounds(pl.getBounds(),{padding:[24,24]})}catch(e){const m=$('#mapa');if(m)m.outerHTML=rutaSVG(a.pts,170)}},60)}
 }
 function formAct(a){

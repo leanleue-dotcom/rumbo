@@ -53,6 +53,13 @@ Una agenda electrónica propia para cumplir un plan personal de 6 meses (1 dic 2
 - Detalle de actividad: mapa con salida, llegada y km numerados, barras por km, desnivel. Se guardan `kmPts` y `subida`.
 - Capa elegida en `config.capaMapa`. Sin internet se ve el recorrido sobre fondo liso.
 
+## v4.2: ida y vuelta, rutas repetidas y mejora del ritmo
+- Los puntos del recorrido guardan el segundo de la actividad (`pts[i] = [lat, lon, seg]`).
+- Ida y vuelta: el punto más lejano de la salida marca la vuelta (si terminás a menos del 35% de esa distancia). Muestra distancia, tiempo y ritmo de ida y de vuelta, y si volviste más rápido. En el mapa, punto violeta.
+- Este mismo recorrido: actividades del mismo tipo que salen a menos de 150 m y dan la vuelta a menos de 220 m; mejor tiempo 🏆 y diferencia con la vez anterior.
+- Mejora del ritmo (Físico): gráfico del ritmo medio por actividad (0,5 km o más), con línea de tendencia, separado en caminatas y carreras; compara las primeras con las últimas.
+- En vivo: distancia hasta el punto de salida.
+
 ## Modelo de datos
 - `metas[]`: `{id, titulo, area, tipo: 'habito'|'numero'|'hito', vecesSemana, objetivo, unidad, inicio, fin, registros:[{id, fecha, valor?, nota?}], hecho, archivada}`
 - `ahorros[]`: `{id, nombre, objetivo, inicio, fin}`
