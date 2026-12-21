@@ -150,6 +150,7 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}
 .vf{display:flex;align-items:center;gap:10px;margin-top:12px}.vf label{margin:0;flex:none}.vf input{padding:9px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button:active{transform:scale(.97);opacity:.85}
 </style>
 </head>
 <body>
@@ -960,7 +961,7 @@ function vFisico(){
   const t=hoy(),pi=pesoInfo(),g=S.gps;let h='';
   if(g){const run=!!g.desde,ra=ritmoActual();
     h+=`<section class="card gps"><div class="row"><b>${TIPOS[g.tipo]} en curso</b><span class="chip ${run?'ok':'camino'}">${run?'● Grabando':'❚❚ En pausa'}</span></div>
-    <div class="gbig"><span data-g="km">${kmF(g.km)}</span><small>km</small></div>
+    <div class="gbig"><span data-g="km">${kmF(g.km)}</span><small>km</small></div><div class="small" data-g="st" style="color:var(--warn);font-weight:600;min-height:1em">${run&&!g.kf?'📡 Buscando señal GPS precisa… ya podés arrancar a caminar':''}</div>
     <div class="g3"><div><span class="k">Tiempo</span><b data-g="t">${durF(gpsSeg()/1000)}</b></div><div><span class="k">Ritmo medio</span><b data-g="r">${ritmoF(gpsSeg()/1000,g.km)}</b></div><div><span class="k">Ritmo actual</span><b data-g="ra">${ra?durF(ra)+' /km':'—'}</b></div><div><span class="k">Desnivel</span><b data-g="d">${g.subida?'+'+Math.round(g.subida)+' m':'—'}</b></div><div><span class="k">GPS</span><b data-g="a">${g.acc?'±'+g.acc+' m':'buscando…'}</b></div><div><span class="k">Kcal aprox.</span><b data-g="kc">${kcal({km:g.km,tipo:g.tipo})}</b></div></div>
     <div class="small muted" style="margin-top:8px">📍 Estás a <b data-g="dist">—</b> de donde saliste</div><div id="gSp" class="small muted" style="margin-top:4px">${(g.splits||[]).map((s,i)=>`Km ${i+1}: <b>${durF(s)}</b>`).join(' · ')}</div>
     ${window.L?`<div class="mwrap ${LFULL?'full':''}" id="gWrap"><div id="gMapL" class="mapa"></div>${mbtns(`<button data-act="mapFull" title="Pantalla completa">${LFULL?'✕':'⛶'}</button><button data-act="mapSeguir" class="${LSEG?'on':''}" title="Seguirme">🧭</button><button data-act="mapCentrar" title="Centrar">◎</button>`)}<div class="mstat"><span><b data-g="km">${kmF(g.km)}</b> km</span><span><b data-g="t">${durF(gpsSeg()/1000)}</b></span><span><b data-g="ra">—</b></span></div></div>`:`<div id="gMap">${rutaSVG(g.pts,140)}</div>`}
@@ -987,7 +988,7 @@ function vFisico(){
   h+=`<section class="card"><div class="row"><b>😴 Sueño</b><button class="chip" style="border:0" data-act="nuevoSueno">+ Cargar noche</button></div>${si?`<div class="tiles" style="margin-top:10px"><div class="tile"><div class="k">Anoche${si.ult.fecha!==t?' ('+fmtF(si.ult.fecha)+')':''}</div><div class="v">${horasF(si.ult.horas)}</div></div><div class="tile"><div class="k">Promedio 7 días</div><div class="v" style="color:${si.prom!=null&&si.prom<si.meta-0.25?'var(--bad)':'var(--tx)'}">${si.prom!=null?horasF(si.prom):'—'}</div></div></div><p class="small muted" style="margin:8px 0 0">Meta: ${horasF(si.meta)} por noche${si.ult.acostar?` · anoche te acostaste ${si.ult.acostar} y te levantaste ${si.ult.levantar}`:''}.</p>`:`<p class="small muted" style="margin:6px 0 0">Decí <b>“Dormí 7 horas”</b> o cargá a qué hora te acostaste y te levantaste.</p>`}</section>`;
   h+=`<div class="btn-row"><button class="btn" data-act="cfgPeso">Mis metas físicas</button></div>`;
   const acts=S.acts.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)||(b.ini||0)-(a.ini||0));
-  if(window.L&&S.acts.some(a=>a.pts&&a.pts.length>1))h+=`<h2>Mapa de tus recorridos</h2><div class="mwrap"><div id="rMap" class="mapa" style="height:280px"></div>${mbtns()}</div><p class="small muted" style="margin:6px 2px 0">Azul: caminatas · naranja: carreras. Tocá un recorrido para verlo.</p>`;
+  if(!g&&window.L&&S.acts.some(a=>a.pts&&a.pts.length>1))h+=`<h2>Mapa de tus recorridos</h2><div class="mwrap"><div id="rMap" class="mapa" style="height:280px"></div>${mbtns()}</div><p class="small muted" style="margin:6px 2px 0">Azul: caminatas · naranja: carreras. Tocá un recorrido para verlo.</p>`;
   h+=`<h2>Actividades</h2>`+(acts.length?`<section class="card list">${acts.slice(0,30).map(a=>`<button class="item" data-act="verAct" data-id="${a.id}"><div class="row"><span class="grow"><span class="t">${a.tipo==='carrera'?'🏃':'🚶'} ${TIPOS[a.tipo]} · ${kmF(a.km)} km</span><span class="small muted">${fmtF(a.fecha)} · ${durF(a.seg)} · ${ritmoF(a.seg,a.km)}${a.gps?' · GPS':''}${(()=>{const iv=idaVuelta(a);return iv?` · ida ${durF(iv.tI)} / vuelta ${durF(iv.tV)}`:''})()}</span></span><span class="small muted">${kcal(a)} kcal</span></div></button>`).join('')}</section>`:empty('Todavía no hay actividades. Tocá <b>Caminar</b> o <b>Correr</b>, o decí: <b>“Caminé 4 km en 45 minutos”</b>.'));
   return h;
 }
@@ -1013,8 +1014,7 @@ function mbtns(extra){return `<div class="mbtns">${extra||''}<button data-act="m
 /* mapa en vivo mientras grabás */
 function mapaVivo(){
   const g=S.gps,el=$('#gMapL');if(!g||!el||!window.L){if(LV&&!vivo(LV)){LV.remove();LV=null}return}
-  if(LV&&LV.getContainer()===el)return;
-  if(LV){try{LV.remove()}catch(e){}}
+  if(LV){const old=LV.getContainer();if(old!==el){el.replaceWith(old);old.classList.add('mapa');setTimeout(()=>vivo(LV)&&LV.invalidateSize(),60)}mapaVivoUpd();return}
   LV=tiles(L.map(el,{zoomControl:false,attributionControl:true}));
   const c=g.cur||(g.pts.length?g.pts[g.pts.length-1]:null);
   LV.setView(c||[-26.5667,-54.7667],c?17:13);
@@ -1036,9 +1036,10 @@ function mapaVivoUpd(){
 /* mapa de todos tus recorridos */
 function mapaRutas(){
   const el=$('#rMap');if(!el||!window.L){if(LR&&!vivo(LR)){LR.remove();LR=null}return}
-  if(LR&&LR.getContainer()===el)return;if(LR){try{LR.remove()}catch(e){}}
-  const A=S.acts.filter(a=>a.pts&&a.pts.length>1);if(!A.length)return;
-  LR=tiles(L.map(el,{zoomControl:false}));const grp=L.featureGroup().addTo(LR);
+  const A=S.acts.filter(a=>a.pts&&a.pts.length>1);if(!A.length)return;const key=A.length+'|'+A.map(a=>a.id).join(',');
+  if(LR&&LR._key===key){const old=LR.getContainer();if(old!==el){el.replaceWith(old);setTimeout(()=>vivo(LR)&&LR.invalidateSize(),60)}return}
+  if(LR){try{LR.remove()}catch(e){}}
+  LR=tiles(L.map(el,{zoomControl:false}));LR._key=key;const grp=L.featureGroup().addTo(LR);
   A.forEach(a=>{const pl=L.polyline(a.pts,{color:a.tipo==='carrera'?'#f47230':'#5b5ef4',weight:4,opacity:.75}).addTo(grp);pl.bindTooltip(`${TIPOS[a.tipo]} · ${kmF(a.km)} km · ${fmtF(a.fecha)}`);pl.on('click',()=>verAct(a))});
   LR.fitBounds(grp.getBounds(),{padding:[16,16]});setTimeout(()=>LR&&LR.invalidateSize(),80);
 }
@@ -1116,8 +1117,10 @@ async function wake(){try{if(!NATIVE&&'wakeLock' in navigator&&!WL){WL=await nav
 function gpsIni(tipo){
   if(!NATIVE&&!navigator.geolocation){toast('Este navegador no tiene GPS');return}
   if(!NATIVE&&location.protocol!=='https:'&&location.hostname!=='localhost'){toast('El GPS necesita la app instalada (https)');return}
-  S.gps={tipo,fecha:hoy(),ini:Date.now(),acum:0,desde:Date.now(),km:0,last:null,pts:[],acc:null,splits:[],kmPts:[],rec:[],subida:0,cur:null};LSEG=true;LFULL=false;save();gpsWatch();render(true);
-  anunciar(tipo==='carrera'?'Arrancamos. Buena carrera.':'Arrancamos. Buena caminata.');
+  if(LV){try{LV.remove()}catch(e){}LV=null}
+  S.gps={tipo,fecha:hoy(),ini:Date.now(),acum:0,desde:Date.now(),km:0,pts:[],acc:null,splits:[],kmPts:[],rec:[],subida:0,cur:null};gpsReset(S.gps);LSEG=true;LFULL=false;
+  render(true);
+  requestAnimationFrame(()=>setTimeout(()=>{gpsWatch();save();anunciar(tipo==='carrera'?'Arrancamos. Buena carrera.':'Arrancamos. Buena caminata.')},30));
 }
 function gpsWatch(){
   if(NATIVE){
@@ -1133,32 +1136,51 @@ function gpsStop(){
   if(NATIVE&&BGW!=null){const id=BGW;BGW=null;Promise.resolve(id).then(x=>x&&P('BackgroundGeolocation').removeWatcher({id:x})).catch(()=>{})}
   if(WID!=null){navigator.geolocation.clearWatch(WID);WID=null}clearInterval(GT);GT=null;try{WL&&WL.release()}catch(e){}WL=null;
 }
+/* Cálculo de distancia:
+   1) descarta los primeros fixes imprecisos (calentamiento) y los de precisión > 30 m
+   2) suaviza la posición con un filtro de Kalman (pesa cada punto según su precisión)
+   3) suma distancia sólo cuando te moviste más que el ruido desde el último punto contado
+   4) ignora saltos imposibles, salvo que se repitan (el GPS realmente te reubicó) */
+function gpsReset(g){g.kf=null;g.anc=null;g.malos=0;g.vel=null;g.calIni=Date.now()}
 function gpsPos(p){
-  const g=S.gps;if(!g)return;const c=p.coords;g.acc=Math.round(c.accuracy);
-  if(c.accuracy<=60)g.cur=[+c.latitude.toFixed(6),+c.longitude.toFixed(6)];
-  if(!g.desde||c.accuracy>35){gpsTick(true);return}
-  const pt={lat:c.latitude,lon:c.longitude,t:p.timestamp||Date.now()};
-  if(c.altitude!=null&&!isNaN(c.altitude)){if(g.altRef==null)g.altRef=c.altitude;else{const d=c.altitude-g.altRef;if(d>4){g.subida=(g.subida||0)+d;g.altRef=c.altitude}else if(d<-4)g.altRef=c.altitude}}
-  if(g.last){const d=hav(g.last,pt),dt=(pt.t-g.last.t)/1000,vmax=g.tipo==='carrera'?8:4;
-    if(d<4){gpsTick(true);return}
-    if(dt>0&&d/dt>vmax){g.last=pt;gpsTick(true);return}
-    g.km+=d/1000;
-    const lp=g.pts[g.pts.length-1];if(!lp||hav({lat:lp[0],lon:lp[1]},pt)>12){g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5),Math.round(gpsSeg()/1000)]);if(g.pts.length>2500)g.pts=g.pts.filter((_,i)=>i%2===0)}
-    g.rec=g.rec||[];g.rec.push([gpsSeg(),g.km]);if(g.rec.length>90)g.rec.shift();
-    g.splits=g.splits||[];g.kmPts=g.kmPts||[];const n=Math.floor(g.km);
-    if(n>g.splits.length){const tot=gpsSeg()/1000,prev=g.splits.reduce((a,x)=>a+x,0),sp=Math.round(tot-prev);g.splits.push(sp);g.kmPts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);save();
-      anunciar(`Kilómetro ${n}. Tiempo total ${durTxt(tot)}. Este kilómetro en ${durTxt(sp)}.`)}
-  }else if(!g.pts.length)g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5),Math.round(gpsSeg()/1000)]);
-  g.last=pt;if(Date.now()-(g._sv||0)>8000){g._sv=Date.now();save()}
+  const g=S.gps;if(!g)return;const c=p.coords,acc=c.accuracy==null||isNaN(c.accuracy)?30:c.accuracy,t=p.timestamp||Date.now();
+  g.acc=Math.round(acc);
+  if(acc<=60)g.cur=[+c.latitude.toFixed(6),+c.longitude.toFixed(6)];
+  if(!g.desde){gpsTick(true);return}
+  if(g.calIni==null)g.calIni=Date.now();
+  if(acc>30||(!g.kf&&acc>20&&Date.now()-g.calIni<25000)){gpsTick(true);return}
+  const raw={lat:c.latitude,lon:c.longitude},vmax=g.tipo==='carrera'?7.5:4.5;
+  if(c.altitude!=null&&!isNaN(c.altitude)&&acc<=20){if(g.altRef==null)g.altRef=c.altitude;else{const d=c.altitude-g.altRef;if(d>4){g.subida=(g.subida||0)+d;g.altRef=c.altitude}else if(d<-4)g.altRef=c.altitude}}
+  const K=g.kf;
+  if(!K){g.kf={lat:raw.lat,lon:raw.lon,v:acc*acc,t};g.anc={lat:raw.lat,lon:raw.lon,t};g.malos=0;
+    if(!g.pts.length)g.pts.push([+raw.lat.toFixed(5),+raw.lon.toFixed(5),Math.round(gpsSeg()/1000)]);gpsTick(true);return}
+  const dt=Math.max(0.2,(t-K.t)/1000);
+  if(hav(K,raw)-acc>vmax*dt+20+Math.sqrt(K.v)*3){g.malos=(g.malos||0)+1;
+    if(g.malos<4){gpsTick(true);return}
+    const dj=hav(g.anc,raw),tj=(t-g.anc.t)/1000;if(tj>0&&dj/tj<=vmax*1.3)g.km+=dj/1000;
+    g.kf={lat:raw.lat,lon:raw.lon,v:acc*acc,t};g.anc={lat:raw.lat,lon:raw.lon,t};g.malos=0;gpsTick(true);return}
+  g.malos=0;
+  K.v+=dt*(Math.max(g.tipo==='carrera'?8:1,Math.max(0,(g.vel||0)-1.6)**2*3));const k=K.v/(K.v+acc*acc);
+  K.lat+=k*(raw.lat-K.lat);K.lon+=k*(raw.lon-K.lon);K.v*=1-k;K.t=t;
+  const pt={lat:K.lat,lon:K.lon,t},d=hav(g.anc,pt),umbral=Math.max(8,Math.min(11,Math.sqrt(K.v)*4));
+  if(d<umbral){gpsTick(true);return}
+  {const ta=(t-g.anc.t)/1000;if(ta>0){const v=d/ta;g.vel=g.vel==null?v:g.vel*0.7+v*0.3}}
+  g.km+=d/1000;g.anc={lat:pt.lat,lon:pt.lon,t};
+  const lp=g.pts[g.pts.length-1];if(!lp||hav({lat:lp[0],lon:lp[1]},pt)>12){g.pts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5),Math.round(gpsSeg()/1000)]);if(g.pts.length>2500)g.pts=g.pts.filter((_,i)=>i%2===0)}
+  g.rec=g.rec||[];g.rec.push([gpsSeg(),g.km]);if(g.rec.length>90)g.rec.shift();
+  g.splits=g.splits||[];g.kmPts=g.kmPts||[];const n=Math.floor(g.km);
+  if(n>g.splits.length){const tot=gpsSeg()/1000,prev=g.splits.reduce((a,x)=>a+x,0),sp=Math.round(tot-prev);g.splits.push(sp);g.kmPts.push([+pt.lat.toFixed(5),+pt.lon.toFixed(5)]);save();
+    anunciar(`Kilómetro ${n}. Tiempo total ${durTxt(tot)}. Este kilómetro en ${durTxt(sp)}.`)}
+  if(Date.now()-(g._sv||0)>8000){g._sv=Date.now();save()}
   gpsTick(true);
 }
 function gpsTick(mapa){
   const g=S.gps;if(!g||tab!=='fisico')return;const s=gpsSeg()/1000,ra=ritmoActual();
   const set=(k,v)=>document.querySelectorAll('[data-g="'+k+'"]').forEach(e=>e.textContent=v);
-  set('km',kmF(g.km));set('t',durF(s));set('r',ritmoF(s,g.km));set('ra',ra?durF(ra)+' /km':'—');set('a',g.acc?'±'+g.acc+' m':'buscando…');set('d',g.subida?'+'+Math.round(g.subida)+' m':'—');set('kc',kcal({km:g.km,tipo:g.tipo}));if(g.pts.length&&g.cur){const d=hav({lat:g.pts[0][0],lon:g.pts[0][1]},{lat:g.cur[0],lon:g.cur[1]});set('dist',d<1000?Math.round(d)+' m':kmF(d/1000)+' km')}
+  set('km',kmF(g.km));set('t',durF(s));set('r',ritmoF(s,g.km));set('ra',ra?durF(ra)+' /km':'—');set('a',g.acc?'±'+g.acc+' m':'buscando…');set('d',g.subida?'+'+Math.round(g.subida)+' m':'—');set('kc',kcal({km:g.km,tipo:g.tipo}));set('st',!g.desde?'':!g.kf?'📡 Buscando señal GPS precisa… ya podés arrancar a caminar':(g.acc>25?'📡 Señal GPS débil, sigo midiendo':''));if(g.pts.length&&g.cur){const d=hav({lat:g.pts[0][0],lon:g.pts[0][1]},{lat:g.cur[0],lon:g.cur[1]});set('dist',d<1000?Math.round(d)+' m':kmF(d/1000)+' km')}
   if(mapa){if(vivo(LV))mapaVivoUpd();else{const m=$('#gMap');if(m)m.innerHTML=rutaSVG(g.pts,140)}const sp=$('#gSp');if(sp)sp.innerHTML=(g.splits||[]).map((x,i)=>`Km ${i+1}: <b>${durF(x)}</b>`).join(' · ')}
 }
-function gpsPausa(){const g=S.gps;if(!g)return;if(g.desde){g.acum+=Date.now()-g.desde;g.desde=null;anunciar('Pausa')}else{g.desde=Date.now();g.last=null;wake();anunciar('Seguimos')}save();render()}
+function gpsPausa(){const g=S.gps;if(!g)return;if(g.desde){g.acum+=Date.now()-g.desde;g.desde=null;setTimeout(()=>anunciar('Pausa'),50)}else{g.desde=Date.now();gpsReset(g);wake();setTimeout(()=>anunciar('Seguimos'),50)}save();render()}
 function gpsFin(){
   const g=S.gps;if(!g)return;const seg=Math.round(gpsSeg()/1000);gpsStop();S.gps=null;
   if(g.km<0.01){save();render();toast('No se registró distancia, no guardé nada');return}
@@ -1222,7 +1244,7 @@ function formSueno(){
   ],o=>{let h=o.horas;if(!h&&o.acostar&&o.levantar){const[a,b]=o.acostar.split(':').map(Number),[c,d]=o.levantar.split(':').map(Number);h=((c*60+d)-(a*60+b)+1440)%1440/60}
     if(!h||h<=0||h>16)return false;S.sueno=S.sueno.filter(x=>x.fecha!==o.fecha);S.sueno.push({id:uid(),fecha:o.fecha,acostar:o.horas?'':o.acostar,levantar:o.horas?'':o.levantar,horas:Math.round(h*100)/100});toast('Noche guardada: '+horasF(h))});
 }
-if(S.gps){if(S.gps.desde){S.gps.last=null;gpsWatch()}}
+if(S.gps){if(S.gps.desde){gpsReset(S.gps);gpsWatch()}}
 
 /* ========= Ánimo (tipo Daylio) ========= */
 const CARAS=['','😞','😕','😐','🙂','😄'],CARAS_T=['','Muy mal','Mal','Normal','Bien','Muy bien'];
