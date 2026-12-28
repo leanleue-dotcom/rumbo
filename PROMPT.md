@@ -103,3 +103,10 @@ Una agenda electrónica propia para cumplir un plan personal de 6 meses (1 dic 2
 - Gastos recurrentes (alquiler, servicios, cuotas).
 
 Respondé con el `index.html` completo actualizado y una lista corta de los cambios.
+
+## Rumbo 4.7 (dic 2026)
+- Alarmas: los recordatorios por voz con hora se agendan con alarma (`evento.alarma=true`). En Android suenan en el canal `rumbo-alarma-1` (importancia máxima, sonido propio `res/raw/rumbo_alarma.wav` de 18 s), se repiten 2 veces cada 4 min hasta tocar **Listo**, y tienen **Posponer 10 min**. Permisos `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` para que suenen a la hora exacta. "Poneme una alarma mañana a las 7…" = 07:00.
+- Metas nuevas: `peso` (objetivo en kg, usa los pesos cargados), `ahorroMes` (mínimo por mes ligado a un ahorro, grilla mes a mes ✓/✗) y `pasos` (proyecto con checklist; por voz se tilda el paso que coincide).
+- Metas 2027 precargadas: llegar a 85 kg, ahorrar $100.000 por mes para vacaciones, hacerme los dientes (5 pasos) y empezar mi negocio propio (6 pasos).
+- Balance del año: Progreso → Balance (o el aviso del 31/12 a las 20 h): metas cumplidas, mes a mes (peso, ahorro, km), plata, físico, sueño y ánimo; se puede compartir.
+- Frase inspiradora distinta por día de la semana (8 por día, rotan por semana), en Hoy y como aviso a la mañana (hora configurable).

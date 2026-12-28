@@ -34,4 +34,8 @@ if(!g.includes('signingConfigs')){
 }
 g=g.replace(/minifyEnabled true/g,'minifyEnabled false');
 writeFileSync(gx,g);
+// permisos para alarmas a la hora exacta
+const mx='android/app/src/main/AndroidManifest.xml';let mf=readFileSync(mx,'utf8');
+for(const perm of ['android.permission.SCHEDULE_EXACT_ALARM','android.permission.USE_EXACT_ALARM','android.permission.VIBRATE'])if(!mf.includes(perm))mf=mf.replace('</manifest>',`    <uses-permission android:name="${perm}" />\n</manifest>`);
+writeFileSync(mx,mf);
 console.log('android listo · versión 4.'+run);
